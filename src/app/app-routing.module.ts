@@ -4,6 +4,7 @@ import { AuthGuard } from './core/guards/auth.guard';
 import { RoleGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RecuperarPasswordComponent } from './features/auth/recuperar-password/recuperar-password.component';
+import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 // Descomentá e importá cada componente/layout a medida que los vayas creando:
 // import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
@@ -16,7 +17,7 @@ const routes: Routes = [
   // Rutas protegidas (requieren autenticación)
   {
     path: '',
-    // component: MainLayoutComponent,
+    component: MainLayoutComponent,
     canActivate: [AuthGuard],
     children: [
       // {

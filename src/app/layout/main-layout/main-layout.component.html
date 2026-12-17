@@ -1,0 +1,131 @@
+<mat-sidenav-container class="layout-container">
+  <!-- Sidenav lateral -->
+  <mat-sidenav #sidenav mode="side" opened class="sidenav">
+    <div class="brand">
+      <mat-icon color="primary">business</mat-icon>
+      <span class="brand-title">ExpensasPro</span>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <mat-nav-list>
+      <a
+        mat-list-item
+        *ngFor="let item of menuItems"
+        [routerLink]="item.route"
+        routerLinkActive="active-link"
+      >
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>{{ item.label }}</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <!-- Contenido principal -->
+  <mat-sidenav-content class="main-content">
+    <!-- Toolbar superior -->
+    <mat-toolbar color="primary" class="toolbar">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="sidenav.toggle()"
+        aria-label="Alternar menú"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="toolbar-spacer"></span>
+
+      <!-- Botón campana de notificaciones -->
+      <!-- <button
+        mat-icon-button
+        type="button"
+        #notifMenuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="notifMenu"
+        (menuOpened)="onAbrirNotificaciones()"
+        aria-label="Notificaciones"
+      >
+        <mat-icon
+          [matBadge]="totalNoLeidas > 0 ? totalNoLeidas : null"
+          matBadgeColor="warn"
+          matBadgeSize="small"
+          aria-hidden="false"
+        >
+          notifications
+        </mat-icon>
+      </button> -->
+
+      <!-- Info de usuario y logout -->
+      <div class="user-info">
+        <span class="user-name">{{ userName }}</span>
+        <span class="user-role" *ngIf="userRole">{{ userRole }}</span>
+      </div>
+
+      <button
+        mat-icon-button
+        type="button"
+        (click)="logout()"
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión"
+      >
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <!-- Área donde se renderizan las vistas hijas -->
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<!-- Menú desplegable de notificaciones -->
+<!-- <mat-menu #notifMenu="matMenu" class="notif-menu-panel" xPosition="before">
+  <div class="notif-header" (click)="$event.stopPropagation()">
+    <span class="notif-title">Notificaciones</span>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="cerrarNotificaciones()"
+      aria-label="Cerrar notificaciones"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div
+    class="notif-list"
+    (click)="$event.stopPropagation()"
+    (scroll)="onNotificacionesScroll($event)"
+  >
+    <div *ngIf="!loadingNotif && notificaciones.length === 0" class="notif-empty">
+      No tenés notificaciones asignadas.
+    </div>
+
+    <div
+      *ngFor="let notif of notificaciones"
+      class="notif-item"
+      [class.unread]="!notif.leida"
+      (click)="marcarComoLeida(notif, $event)"
+    >
+      <div class="notif-item-header">
+        <span class="notif-item-title">{{ notif.titulo }}</span>
+        <span class="notif-dot" *ngIf="!notif.leida"></span>
+      </div>
+      <p class="notif-item-message">{{ notif.mensaje }}</p>
+      <span class="notif-item-date">
+        {{ notif.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+      </span>
+    </div>
+
+    <div *ngIf="loadingNotif" class="notif-loading">
+      <mat-spinner diameter="24"></mat-spinner>
+    </div>
+
+    <div *ngIf="!loadingNotif && notificaciones.length > 0 && !tieneMas" class="notif-end">
+      No hay más notificaciones.
+    </div>
+  </div>
+</mat-menu> -->
