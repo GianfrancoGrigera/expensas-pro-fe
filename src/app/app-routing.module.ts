@@ -20,12 +20,12 @@ const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [AuthGuard],
     children: [
-      // {
-      //   path: 'contratos',
-      //   canActivate: [RoleGuard],
-      //   data: { roles: ['Admin', 'Representante', 'Administrativo'] },
-      //   // loadChildren: () => import('./features/contratos/contratos.module').then(m => m.ContratosModule)
-      // },
+      {
+        path: 'contratos',
+        canActivate: [RoleGuard],
+        data: { roles: ['Admin', 'Representante', 'Administrativo'] },
+        loadChildren: () => import('./features/contratos/contratos.module').then(m => m.ContratosModule)
+      },
       // {
       //   path: 'pedidos',
       //   canActivate: [RoleGuard],
@@ -50,11 +50,11 @@ const routes: Routes = [
       //   data: { roles: ['Admin', 'Administrativo'] }, // Exclusivo Admin y Administrativo
       //   // loadChildren: () => import('./features/reportes/reportes.module').then(m => m.ReportesModule)
       // },
-      // {
-      //   path: '',
-      //   redirectTo: 'contratos',
-      //   pathMatch: 'full'
-      // }
+      {
+        path: '',
+        redirectTo: 'contratos',
+        pathMatch: 'full'
+      }
     ]
   },
 

@@ -25,7 +25,7 @@ export class AuthService {
 
   readonly session$ = this.sessionSubject.asObservable();
   readonly isAuthenticated$ = this.session$.pipe(
-    map(s => !!s && new Date(s.expiracion).getTime() > Date.now())
+    map(s => !!s && new Date(s.expiration).getTime() > Date.now())
   );
   readonly userRole$ = this.session$.pipe(map(s => s?.rol ?? null));
   readonly userName$ = this.session$.pipe(map(s => s?.nombreCompleto ?? ''));
@@ -40,13 +40,9 @@ export class AuthService {
     return this.sessionSubject.value?.rol ?? null;
   }
 
-  get contratoId(): number | null {
-    return this.sessionSubject.value?.contratoId ?? null;
-  }
-
   isAuthenticated(): boolean {
     const s = this.sessionSubject.value;
-    return !!s && new Date(s.expiracion).getTime() > Date.now();
+    return !!s && new Date(s.expiration).getTime() > Date.now();
   }
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
@@ -74,7 +70,7 @@ export class AuthService {
     const s = this.sessionSubject.value;
     if (!s) return null;
 
-    if (new Date(s.expiracion).getTime() <= Date.now()) {
+    if (new Date(s.expiration).getTime() <= Date.now()) {
       this.logout(false);
       return null;
     }
@@ -93,7 +89,7 @@ export class AuthService {
 
     try {
       const parsed = JSON.parse(raw) as LoginResponse;
-      if (new Date(parsed.expiracion).getTime() <= Date.now()) {
+      if (new Date(parsed.expiration).getTime() <= Date.now()) {
         localStorage.removeItem(STORAGE_KEY);
         return null;
       }

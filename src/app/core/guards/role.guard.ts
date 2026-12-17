@@ -26,6 +26,6 @@ export class RoleGuard implements CanActivate {
     }
 
     // Si no tiene permiso para la ruta, redirige a la vista principal de contratos
-    return this.router.createUrlTree(['/contratos']);
+    return this.router.createUrlTree(['/login']);
   }
 }

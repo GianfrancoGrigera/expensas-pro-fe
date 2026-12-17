@@ -7,12 +7,11 @@ export interface LoginRequest {
 
 export interface LoginResponse {
   token: string;
-  expiracion: string;
+  expiration: Date;
   usuarioId: number;
   email: string;
   nombreCompleto: string;
   rol: UserRole;
-  contratoId: number | null;
 }
 
 export interface RecuperarPasswordRequest {
