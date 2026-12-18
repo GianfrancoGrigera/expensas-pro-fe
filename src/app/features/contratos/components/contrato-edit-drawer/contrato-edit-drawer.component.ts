@@ -6,7 +6,7 @@ import { ContratoHistorialItem, ContratoUpdateRequest } from '../../models/contr
 import { ContratosService } from '../../services/contratos.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { forkJoin } from 'rxjs';
-import { CiudadOption, SelectOption } from 'src/app/core/models/options.models';
+import { CiudadOption, SelectOption, SelectOptionWithDescription } from 'src/app/core/models/options.models';
 
 @Component({
   selector: 'app-contrato-edit-drawer',
@@ -30,7 +30,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
   provincias: SelectOption[] = [];
   ciudades: CiudadOption[] = [];
   representantes: SelectOption[] = [];
-  condicionesIva: SelectOption[] = [];
+  condicionesIva: SelectOptionWithDescription[] = [];
 
   // Propiedades para el historial
   historial: ContratoHistorialItem[] = [];

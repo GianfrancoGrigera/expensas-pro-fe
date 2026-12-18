@@ -133,7 +133,7 @@
             <mat-label>Condición IVA</mat-label>
             <mat-select formControlName="condicionIvaId">
               <mat-option *ngFor="let iva of condicionesIva"
-                          [value]="iva.id">{{ iva.nombre }}</mat-option>
+                          [value]="iva.id">{{ iva.descripcion }}</mat-option>
             </mat-select>
           </mat-form-field>
 

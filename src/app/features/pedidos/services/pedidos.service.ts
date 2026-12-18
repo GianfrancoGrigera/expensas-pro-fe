@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { PedidoFilter, PedidoHistorialItem, PedidoListItem, PedidosPaginadosResponse } from '../models/pedido.models';
+import { PedidoFilter, PedidoHistorialItem, PedidoListItem } from '../models/pedido.models';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -12,7 +12,7 @@ export class PedidosService {
 
   constructor(private http: HttpClient) {}
 
-  getPedidos(filtro: PedidoFilter = {}): Observable<PedidosPaginadosResponse> {
+  getPedidos(filtro: PedidoFilter = {}): Observable<PedidoListItem[]> {
     let params = new HttpParams();
 
     if (filtro.pedidoId) {
@@ -34,7 +34,7 @@ export class PedidosService {
       params = params.set('pageSize', filtro.pageSize.toString());
     }
 
-    return this.http.get<PedidosPaginadosResponse>(this.apiUrl, { params });
+    return this.http.get<PedidoListItem[]>(this.apiUrl, { params });
   }
 
   duplicar(id: number): Observable<PedidoListItem> {

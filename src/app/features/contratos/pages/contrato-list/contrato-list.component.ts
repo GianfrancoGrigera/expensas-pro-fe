@@ -1,39 +1,41 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, ViewChild } from '@angular/core';
 import { ContratoListItem } from '../../models/contrato.models';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ContratosService } from '../../services/contratos.service';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
 
 @Component({
   selector: 'app-contrato-list',
   templateUrl: './contrato-list.component.html',
   styleUrls: ['./contrato-list.component.scss']
 })
-export class ContratoListComponent {
+export class ContratoListComponent implements AfterViewInit {
   displayedColumns: string[] = [
-    'numeroContrato',
-    'cliente',
-    'fechaInicio',
-    'fechaFin',
+    'codigo',
+    'denominacion',
     'estado',
+    'provinciaNombre',
     'acciones'
   ];
 
-  contratos: ContratoListItem[] = [];
   total = 0;
   page = 1;
   pageSize = 10;
   loading = false;
   errorMessage: string | null = null;
+  dataSource = new MatTableDataSource<ContratoListItem>([]);
 
   filterForm: FormGroup;
   puedeCrear = false;
 
   contratoEditandoId: number | null = null;
   drawerInitialTab = 0;
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   constructor(
     private contratosService: ContratosService,
@@ -59,6 +61,10 @@ export class ContratoListComponent {
       });
   }
 
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
+  }
+
   cargarContratos(): void {
     this.loading = true;
     this.errorMessage = null;
@@ -74,8 +80,7 @@ export class ContratoListComponent {
       })
       .subscribe({
         next: res => {
-          this.contratos = res.items;
-          this.total = res.total;
+          this.dataSource.data = res;
           this.loading = false;
         },
         error: () => {
@@ -83,12 +88,6 @@ export class ContratoListComponent {
           this.errorMessage = 'No se pudieron cargar los contratos. Intentá nuevamente.';
         }
       });
-  }
-
-  onPageChange(event: PageEvent): void {
-    this.page = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.cargarContratos();
   }
 
   limpiarFiltros(): void {
@@ -101,17 +100,6 @@ export class ContratoListComponent {
 
   nuevoContrato(): void {
     this.router.navigate(['/contratos/nuevo']);
-  }
-
-  getEstadoColor(estado: string): string {
-    switch (estado) {
-      case 'Activo':
-        return 'primary';
-      case 'Vencido':
-        return 'warn';
-      default:
-        return 'accent';
-    }
   }
 
   abrirEdicion(id: number): void {

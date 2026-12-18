@@ -1,9 +1,8 @@
 export type EstadoPedido =
-  | 'Pendiente'
-  | 'Activo'
-  | 'Inactivo'
-  | 'Cancelado'
-  | string;
+  | 1 // Pendiente
+  | 2 // Activo
+  | 3 // Inactivo
+  | 4; // Cancelado
 
 export interface PedidoListItem {
   id: number;
@@ -23,13 +22,6 @@ export interface PedidoFilter {
   contratoId?: number | null;
   page?: number;
   pageSize?: number;
-}
-
-export interface PedidosPaginadosResponse {
-  items: PedidoListItem[];
-  page: number;
-  pageSize: number;
-  total: number;
 }
 
 export interface PedidoHistorialItem {

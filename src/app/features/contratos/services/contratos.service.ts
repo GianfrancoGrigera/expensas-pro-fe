@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { ContratoCreateRequest, ContratoFilter, ContratoHistorialItem, ContratoListItem, ContratosPaginadosResponse, ContratoUpdateRequest } from '../models/contrato.models';
+import { ContratoCreateRequest, ContratoFilter, ContratoHistorialItem, ContratoListItem, ContratoUpdateRequest } from '../models/contrato.models';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -12,7 +12,7 @@ export class ContratosService {
 
   constructor(private http: HttpClient) {}
 
-  getContratos(filtro: ContratoFilter = {}): Observable<ContratosPaginadosResponse> {
+  getContratos(filtro: ContratoFilter = {}): Observable<ContratoListItem[]> {
     let params = new HttpParams();
 
     if (filtro.busqueda?.trim()) {
@@ -28,7 +28,7 @@ export class ContratosService {
       params = params.set('pageSize', filtro.pageSize.toString());
     }
 
-    return this.http.get<ContratosPaginadosResponse>(this.apiUrl, { params });
+    return this.http.get<ContratoListItem[]>(this.apiUrl, { params });
   }
 
   getById(id: number): Observable<ContratoListItem> {

@@ -8,7 +8,7 @@ import { ContratosService } from '../../services/contratos.service';
 import { MatStepper } from '@angular/material/stepper';
 import { DataService } from 'src/app/core/services/data.service';
 import { forkJoin } from 'rxjs';
-import { CiudadOption, SelectOption } from 'src/app/core/models/options.models';
+import { CiudadOption, SelectOption, SelectOptionWithDescription } from 'src/app/core/models/options.models';
 
 @Component({
   selector: 'app-contrato-create',
@@ -26,7 +26,7 @@ export class ContratoCreateComponent implements OnInit {
   // Reemplazar con llamadas a tus endpoints de catálogos si ya los tenés
   ciudades: CiudadOption[] = [];
   representantes: SelectOption[] = [];
-  condicionesIva: SelectOption[] = [];
+  condicionesIva: SelectOptionWithDescription[] = [];
   provincias: SelectOption[] = [];
 
   constructor(

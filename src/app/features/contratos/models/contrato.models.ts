@@ -32,13 +32,6 @@ export interface ContratoFilter {
   pageSize?: number;
 }
 
-export interface ContratosPaginadosResponse {
-  items: ContratoListItem[];
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
 export interface ContratoCreateRequest {
   codigo: string;
   denominacion: string;

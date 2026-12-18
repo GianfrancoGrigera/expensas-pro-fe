@@ -125,7 +125,7 @@
             <mat-form-field appearance="outline">
               <mat-label>Condición IVA</mat-label>
               <mat-select formControlName="condicionIvaId">
-                <mat-option *ngFor="let iva of condicionesIva" [value]="iva.id">{{ iva.nombre }}</mat-option>
+                <mat-option *ngFor="let iva of condicionesIva" [value]="iva.id">{{ iva.descripcion }}</mat-option>
               </mat-select>
               <mat-error *ngIf="datosGeneralesForm.get('condicionIvaId')?.hasError('required')">
                 Seleccioná una condición de IVA.

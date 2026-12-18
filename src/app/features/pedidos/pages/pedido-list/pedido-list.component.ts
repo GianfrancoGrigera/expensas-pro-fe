@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { EstadoPedido, PedidoListItem } from '../../models/pedido.models';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PedidosService } from '../../services/pedidos.service';
@@ -6,24 +6,25 @@ import { AuthService } from 'src/app/core/services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
 
 @Component({
   selector: 'app-pedido-list',
   templateUrl: './pedido-list.component.html',
   styleUrls: ['./pedido-list.component.scss']
 })
-export class PedidoListComponent implements OnInit {
+export class PedidoListComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = [
-    'numeroPedido',
-    'contrato',
-    'periodo',
-    'fechaCreacion',
+    'id',
+    'contratoCodigo',
+    'denominacion',
     'estado',
+    'fechaCreacion',
+    'fechaAprobacion',
     'acciones'
   ];
 
-  pedidos: PedidoListItem[] = [];
   total = 0;
   page = 1;
   pageSize = 10;
@@ -34,7 +35,11 @@ export class PedidoListComponent implements OnInit {
   contratoIdFiltro: number | null = null;
   puedeGestionar = false;
 
-  readonly estados: EstadoPedido[] = ['Pendiente', 'Activo', 'Inactivo', 'Cancelado'];
+  dataSource = new MatTableDataSource<PedidoListItem>([]);
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+  readonly estados: EstadoPedido[] = [1, 2, 3, 4];
 
   constructor(
     private pedidosService: PedidosService,
@@ -66,6 +71,10 @@ export class PedidoListComponent implements OnInit {
       });
   }
 
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
+  }
+
   cargarPedidos(): void {
     this.loading = true;
     this.errorMessage = null;
@@ -83,8 +92,7 @@ export class PedidoListComponent implements OnInit {
       })
       .subscribe({
         next: res => {
-          this.pedidos = res.items;
-          this.total = res.total;
+          this.dataSource.data = res;
           this.loading = false;
         },
         error: () => {
@@ -92,12 +100,6 @@ export class PedidoListComponent implements OnInit {
           this.errorMessage = 'No se pudieron cargar los pedidos. Intentá nuevamente.';
         }
       });
-  }
-
-  onPageChange(event: PageEvent): void {
-    this.page = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.cargarPedidos();
   }
 
   limpiarFiltros(): void {
@@ -146,23 +148,38 @@ export class PedidoListComponent implements OnInit {
   }
 
   puedeDuplicar(pedido: PedidoListItem): boolean {
-    return this.puedeGestionar && pedido.estado !== 'Cancelado';
+    return this.puedeGestionar && pedido.estado !== 4;
   }
 
   puedeCancelar(pedido: PedidoListItem): boolean {
-    return this.puedeGestionar && pedido.estado === 'Pendiente';
+    return this.puedeGestionar && pedido.estado === 1;
   }
 
   getEstadoColor(estado: EstadoPedido): string {
     switch (estado) {
-      case 'Completado':
+      case 1:
         return 'primary';
-      case 'EnProceso':
+      case 2:
         return 'accent';
-      case 'Cancelado':
+      case 4:
         return 'warn';
       default:
         return '';
+    }
+  }
+
+  getEstadoNombre(estado: EstadoPedido): string {
+    switch (estado) {
+      case 1:
+        return 'Pendiente';
+      case 2:
+        return 'Activo';
+      case 3:
+        return 'Inactivo';
+      case 4:
+        return 'Cancelado';
+      default:
+        return estado;
     }
   }
 }
