@@ -1,17 +1,37 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
+import {
+  FormGroup,
+  FormBuilder,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ContratoHistorialItem, ContratoUpdateRequest } from '../../models/contrato.models';
+import {
+  ContratoHistorialItem,
+  ContratoUpdateRequest,
+} from '../../models/contrato.models';
 import { ContratosService } from '../../services/contratos.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { forkJoin } from 'rxjs';
-import { CiudadOption, SelectOption, SelectOptionWithDescription } from 'src/app/core/models/options.models';
+import {
+  CiudadOption,
+  SelectOption,
+  SelectOptionWithDescription,
+} from 'src/app/core/models/options.models';
 
 @Component({
   selector: 'app-contrato-edit-drawer',
   templateUrl: './contrato-edit-drawer.component.html',
-  styleUrls: ['./contrato-edit-drawer.component.scss']
+  styleUrls: ['./contrato-edit-drawer.component.scss'],
 })
 export class ContratoEditDrawerComponent implements OnChanges {
   @Input() contratoId: number | null = null;
@@ -35,7 +55,13 @@ export class ContratoEditDrawerComponent implements OnChanges {
 
   // Propiedades para el historial
   historial: ContratoHistorialItem[] = [];
-  historialColumns: string[] = ['fechaCambio', 'usuarioNombre', 'seccion', 'campo', 'valorPrevio'];
+  historialColumns: string[] = [
+    'fechaCambio',
+    'usuarioNombre',
+    'seccion',
+    'campo',
+    'valorPrevio',
+  ];
   loadingHistorial = false;
   errorHistorial: string | null = null;
   historialCargado = false;
@@ -44,14 +70,17 @@ export class ContratoEditDrawerComponent implements OnChanges {
     private fb: FormBuilder,
     private contratosService: ContratosService,
     private snackBar: MatSnackBar,
-    private dataService: DataService
+    private dataService: DataService,
   ) {
     this.datosGeneralesForm = this.fb.group({
       denominacion: ['', [Validators.required, Validators.maxLength(150)]],
       domicilio: ['', [Validators.required, Validators.maxLength(200)]],
       provinciaId: [null, [Validators.required]],
       ciudadId: [{ value: null, disabled: true }, [Validators.required]],
-      codigoPostal: [{ value: '', disabled: true }, [Validators.required, Validators.maxLength(20)]],
+      codigoPostal: [
+        { value: '', disabled: true },
+        [Validators.required, Validators.maxLength(20)],
+      ],
       telefono: ['', [Validators.required, Validators.maxLength(50)]],
       emailPrincipal: ['', [Validators.required, Validators.email]],
       personaContacto: ['', [Validators.required, Validators.maxLength(100)]],
@@ -59,7 +88,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
       emailAdministrador: ['', [Validators.required, Validators.email]],
       envioBoletaUsuarioFinal: [false],
       condicionIvaId: [null, [Validators.required]],
-      cuit: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]]
+      cuit: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
     });
 
     this.datosPagosForm = this.fb.group(
@@ -68,9 +97,9 @@ export class ContratoEditDrawerComponent implements OnChanges {
         medioPagoTransferencia: [false],
         cbu: [''],
         domicilioPuntoPago: [''],
-        codigoPostalPuntoPago: ['']
+        codigoPostalPuntoPago: [''],
       },
-      { validators: this.mediosPagoValidator }
+      { validators: this.mediosPagoValidator },
     );
 
     this.configurarValidacionesCondicionales();
@@ -105,15 +134,16 @@ export class ContratoEditDrawerComponent implements OnChanges {
     this.errorHistorial = null;
 
     this.contratosService.getHistorial(this.contratoId).subscribe({
-      next: items => {
+      next: (items) => {
         this.historial = items;
         this.historialCargado = true;
         this.loadingHistorial = false;
       },
       error: () => {
         this.loadingHistorial = false;
-        this.errorHistorial = 'No se pudo cargar el historial de cambios del contrato.';
-      }
+        this.errorHistorial =
+          'No se pudo cargar el historial de cambios del contrato.';
+      },
     });
   }
 
@@ -122,29 +152,42 @@ export class ContratoEditDrawerComponent implements OnChanges {
     const domPuntoCtrl = this.datosPagosForm.get('domicilioPuntoPago');
     const cpPuntoCtrl = this.datosPagosForm.get('codigoPostalPuntoPago');
 
-    this.datosPagosForm.get('medioPagoTransferencia')?.valueChanges.subscribe((activo: boolean) => {
-      if (activo) {
-        cbuCtrl?.setValidators([Validators.required, Validators.pattern(/^\d{22}$/)]);
-      } else {
-        cbuCtrl?.clearValidators();
-        cbuCtrl?.setValue('');
-      }
-      cbuCtrl?.updateValueAndValidity();
-    });
+    this.datosPagosForm
+      .get('medioPagoTransferencia')
+      ?.valueChanges.subscribe((activo: boolean) => {
+        if (activo) {
+          cbuCtrl?.setValidators([
+            Validators.required,
+            Validators.pattern(/^\d{22}$/),
+          ]);
+        } else {
+          cbuCtrl?.clearValidators();
+          cbuCtrl?.setValue('');
+        }
+        cbuCtrl?.updateValueAndValidity();
+      });
 
-    this.datosPagosForm.get('medioPagoEfectivo')?.valueChanges.subscribe((activo: boolean) => {
-      if (activo) {
-        domPuntoCtrl?.setValidators([Validators.required, Validators.maxLength(200)]);
-        cpPuntoCtrl?.setValidators([Validators.required, Validators.maxLength(20)]);
-      } else {
-        domPuntoCtrl?.clearValidators();
-        cpPuntoCtrl?.clearValidators();
-        domPuntoCtrl?.setValue('');
-        cpPuntoCtrl?.setValue('');
-      }
-      domPuntoCtrl?.updateValueAndValidity();
-      cpPuntoCtrl?.updateValueAndValidity();
-    });
+    this.datosPagosForm
+      .get('medioPagoEfectivo')
+      ?.valueChanges.subscribe((activo: boolean) => {
+        if (activo) {
+          domPuntoCtrl?.setValidators([
+            Validators.required,
+            Validators.maxLength(200),
+          ]);
+          cpPuntoCtrl?.setValidators([
+            Validators.required,
+            Validators.maxLength(20),
+          ]);
+        } else {
+          domPuntoCtrl?.clearValidators();
+          cpPuntoCtrl?.clearValidators();
+          domPuntoCtrl?.setValue('');
+          cpPuntoCtrl?.setValue('');
+        }
+        domPuntoCtrl?.updateValueAndValidity();
+        cpPuntoCtrl?.updateValueAndValidity();
+      });
   }
 
   private mediosPagoValidator(group: AbstractControl): ValidationErrors | null {
@@ -161,7 +204,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
       contrato: this.contratosService.getById(id),
       provincias: this.dataService.getProvincias(),
       representantes: this.dataService.getRepresentantes(),
-      condicionesIva: this.dataService.getCondicionesIva()
+      condicionesIva: this.dataService.getCondicionesIva(),
     }).subscribe({
       next: ({ contrato, provincias, representantes, condicionesIva }) => {
         this.provincias = provincias;
@@ -170,13 +213,17 @@ export class ContratoEditDrawerComponent implements OnChanges {
         this.codigoSoloLectura = contrato.codigo;
 
         const aplicarPatch = () => {
+          const ciudadActual = this.ciudades.find(
+            (c) => Number(c.id) === Number(contrato.ciudadId),
+          );
+
           this.datosGeneralesForm.patchValue(
             {
               denominacion: contrato.denominacion,
               domicilio: contrato.domicilio,
               provinciaId: contrato.provinciaId ?? null,
               ciudadId: contrato.ciudadId,
-              // codigoPostal: contrato.codigoPostal,
+              codigoPostal: ciudadActual?.codigoPostal || '',
               telefono: contrato.telefono,
               emailPrincipal: contrato.emailPrincipal,
               personaContacto: contrato.personaContacto,
@@ -184,48 +231,59 @@ export class ContratoEditDrawerComponent implements OnChanges {
               emailAdministrador: contrato.emailAdministrador,
               envioBoletaUsuarioFinal: contrato.envioBoleta,
               condicionIvaId: contrato.condicionIvaId,
-              cuit: contrato.cuit
+              cuit: contrato.cuit,
             },
-            { emitEvent: false }
+            { emitEvent: false },
           );
+
           this.datosPagosForm.patchValue({
             medioPagoEfectivo: contrato.medioPagoEfectivo,
             medioPagoTransferencia: contrato.medioPagoTransferencia,
             cbu: contrato.cbu ?? '',
             domicilioPuntoPago: contrato.domicilioPuntoPago ?? '',
           });
+
+          if (this.readOnly) {
+            this.datosGeneralesForm.disable({ emitEvent: false });
+            this.datosPagosForm.disable({ emitEvent: false });
+          } else {
+            this.datosGeneralesForm.enable({ emitEvent: false });
+            this.datosPagosForm.enable({ emitEvent: false });
+            this.datosGeneralesForm
+              .get('codigoPostal')
+              ?.disable({ emitEvent: false });
+            if (!contrato.provinciaId) {
+              this.datosGeneralesForm
+                .get('ciudadId')
+                ?.disable({ emitEvent: false });
+            }
+          }
+
           this.loading = false;
         };
 
         if (contrato.provinciaId) {
-          this.datosGeneralesForm.get('ciudadId')?.enable({ emitEvent: false });
-          this.dataService.getCiudadesByProvincia(contrato.provinciaId).subscribe({
-            next: ciudades => {
-              this.ciudades = ciudades;
-              aplicarPatch();
-            },
-            error: () => {
-              this.loading = false;
-              this.errorMessage = 'No se pudieron cargar las ciudades del contrato.';
-            }
-          });
+          this.dataService
+            .getCiudadesByProvincia(contrato.provinciaId)
+            .subscribe({
+              next: (ciudades) => {
+                this.ciudades = ciudades;
+                aplicarPatch();
+              },
+              error: () => {
+                this.loading = false;
+                this.errorMessage =
+                  'No se pudieron cargar las ciudades del contrato.';
+              },
+            });
         } else {
           aplicarPatch();
-        }
-
-        if (this.readOnly) {
-          this.datosGeneralesForm.disable({ emitEvent: false });
-          this.datosPagosForm.disable({ emitEvent: false });
-        } else {
-          this.datosGeneralesForm.enable({ emitEvent: false });
-          this.datosPagosForm.enable({ emitEvent: false });
-          this.datosGeneralesForm.get('codigoPostal')?.disable({ emitEvent: false });
         }
       },
       error: () => {
         this.loading = false;
         this.errorMessage = 'No se pudo cargar el contrato para edición.';
-      }
+      },
     });
   }
 
@@ -264,7 +322,9 @@ export class ContratoEditDrawerComponent implements OnChanges {
       medioPagoEfectivo: Boolean(pag.medioPagoEfectivo),
       medioPagoTransferencia: Boolean(pag.medioPagoTransferencia),
       cbu: pag.medioPagoTransferencia ? pag.cbu?.trim() || null : null,
-      domicilioPuntoPago: pag.medioPagoEfectivo ? pag.domicilioPuntoPago?.trim() || null : null,
+      domicilioPuntoPago: pag.medioPagoEfectivo
+        ? pag.domicilioPuntoPago?.trim() || null
+        : null,
     };
 
     this.saving = true;
@@ -272,15 +332,20 @@ export class ContratoEditDrawerComponent implements OnChanges {
     this.contratosService.update(this.contratoId, payload).subscribe({
       next: () => {
         this.saving = false;
-        this.snackBar.open('Cambios guardados y registrados en el historial.', 'Cerrar', {
-          duration: 3000
-        });
+        this.snackBar.open(
+          'Cambios guardados y registrados en el historial.',
+          'Cerrar',
+          {
+            duration: 3000,
+          },
+        );
         this.saved.emit();
       },
       error: (err: HttpErrorResponse) => {
         this.saving = false;
-        this.errorMessage = err.error?.message || 'No se pudieron guardar los cambios.';
-      }
+        this.errorMessage =
+          err.error?.message || 'No se pudieron guardar los cambios.';
+      },
     });
   }
 
@@ -292,24 +357,28 @@ export class ContratoEditDrawerComponent implements OnChanges {
     const ciudadCtrl = this.datosGeneralesForm.get('ciudadId');
     const cpCtrl = this.datosGeneralesForm.get('codigoPostal');
 
-    this.datosGeneralesForm.get('provinciaId')?.valueChanges.subscribe((provinciaId: number | null) => {
-      this.ciudades = [];
-      ciudadCtrl?.setValue(null, { emitEvent: false });
-      cpCtrl?.setValue('');
+    this.datosGeneralesForm
+      .get('provinciaId')
+      ?.valueChanges.subscribe((provinciaId: number | null) => {
+        this.ciudades = [];
+        ciudadCtrl?.setValue(null, { emitEvent: false });
+        cpCtrl?.setValue('');
 
-      if (provinciaId) {
-        ciudadCtrl?.enable({ emitEvent: false });
-        this.dataService.getCiudadesByProvincia(provinciaId).subscribe({
-          next: ciudades => (this.ciudades = ciudades),
-          error: () => (this.errorMessage = 'No se pudieron cargar las ciudades de la provincia.')
-        });
-      } else {
-        ciudadCtrl?.disable({ emitEvent: false });
-      }
-    });
+        if (provinciaId) {
+          ciudadCtrl?.enable({ emitEvent: false });
+          this.dataService.getCiudadesByProvincia(provinciaId).subscribe({
+            next: (ciudades) => (this.ciudades = ciudades),
+            error: () =>
+              (this.errorMessage =
+                'No se pudieron cargar las ciudades de la provincia.'),
+          });
+        } else {
+          ciudadCtrl?.disable({ emitEvent: false });
+        }
+      });
 
     ciudadCtrl?.valueChanges.subscribe((ciudadId: number | null) => {
-      const ciudad = this.ciudades.find(c => c.id === ciudadId);
+      const ciudad = this.ciudades.find((c) => Number(c.id) === Number(ciudadId));
       cpCtrl?.setValue(ciudad?.codigoPostal ?? '');
     });
   }

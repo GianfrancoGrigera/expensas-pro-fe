@@ -23,7 +23,7 @@
                             class="filter-search">
                 <mat-label>Buscar</mat-label>
                 <input matInput
-                       formControlName="search"
+                       formControlName="busqueda"
                        placeholder="Número de contrato o cliente" />
                 <mat-icon matSuffix>search</mat-icon>
             </mat-form-field>
@@ -31,11 +31,10 @@
             <mat-form-field appearance="outline"
                             class="filter-select">
                 <mat-label>Estado</mat-label>
-                <mat-select formControlName="estado">
-                    <mat-option value="">Todos</mat-option>
-                    <mat-option value="Activo">Activo</mat-option>
-                    <mat-option value="Vencido">Vencido</mat-option>
-                    <mat-option value="Suspendido">Suspendido</mat-option>
+                <mat-select formControlName="activo">
+                    <mat-option [value]="null">Todos</mat-option>
+                    <mat-option [value]="true">Activo</mat-option>
+                    <mat-option [value]="false">Inactivo</mat-option>
                 </mat-select>
             </mat-form-field>
 
@@ -84,10 +83,12 @@
                 <td mat-cell
                     *matCellDef="let row">
                     <mat-chip-listbox>
-                        <mat-chip *ngIf="row.activo" [color]="'primary'"> 
+                        <mat-chip *ngIf="row.activo"
+                                  [color]="'primary'">
                             Activo
                         </mat-chip>
-                        <mat-chip *ngIf="!row.activo" [color]="'warn'"> 
+                        <mat-chip *ngIf="!row.activo"
+                                  [color]="'warn'">
                             Inactivo
                         </mat-chip>
                     </mat-chip-listbox>
@@ -110,12 +111,18 @@
                     class="align-right">
                     <button mat-icon-button
                             color="primary"
+                            matTooltip="Editar Contrato"
+                            (click)="abrirEdicion(row.id)">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button
+                            color="primary"
                             matTooltip="Ver detalle"
                             (click)="verContrato(row.id)">
                         <mat-icon>visibility</mat-icon>
                     </button>
                     <button mat-icon-button
-                            matTooltip="Ver historial de cambios"
+                            matTooltip="Ver Historial de Cambios"
                             (click)="verHistorial(row.id)">
                         <mat-icon>history</mat-icon>
                     </button>

@@ -42,8 +42,8 @@ export class ContratoListComponent implements AfterViewInit {
     private router: Router
   ) {
     this.filterForm = this.fb.group({
-      search: [''],
-      estado: ['']
+      busqueda: [''],
+      activo: [null]
     });
   }
 
@@ -86,7 +86,7 @@ export class ContratoListComponent implements AfterViewInit {
   }
 
   limpiarFiltros(): void {
-    this.filterForm.reset({ busqueda: '', activo: '' });
+    this.filterForm.reset({ busqueda: '', activo: null });
   }
 
   verContrato(id: number): void {
@@ -101,6 +101,7 @@ export class ContratoListComponent implements AfterViewInit {
 
   abrirEdicion(id: number): void {
     this.drawerInitialTab = 0;
+    this.drawerReadOnly = false;
     this.contratoEditandoId = id;
   }
 
@@ -110,6 +111,7 @@ export class ContratoListComponent implements AfterViewInit {
 
   onContratoGuardado(): void {
     this.contratoEditandoId = null;
+    this.drawerReadOnly = false;
     this.cargarContratos();
   }
 

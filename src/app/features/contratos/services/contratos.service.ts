@@ -16,10 +16,11 @@ export class ContratosService {
     let params = new HttpParams();
 
     if (filtro.busqueda?.trim()) {
-      params = params.set('search', filtro.busqueda.trim());
+      params = params.set('busqueda', filtro.busqueda.trim());
     }
-    if (filtro.activo !== undefined) {
-      params = params.set('activo', filtro.activo);
+    
+    if (filtro.activo !== null && filtro.activo !== undefined) {
+      params = params.set('activo', String(filtro.activo));
     }
 
     return this.http.get<ContratoListItem[]>(this.apiUrl, { params });
