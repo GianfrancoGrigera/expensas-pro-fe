@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ContratoUpdateRequest } from '../../models/contrato.models';
+import { ContratoHistorialItem, ContratoUpdateRequest } from '../../models/contrato.models';
 import { ContratosService } from '../../services/contratos.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { forkJoin } from 'rxjs';
@@ -17,6 +17,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
   @Input() contratoId: number | null = null;
   @Output() closed = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
+  @Input() initialTabIndex = 0; // 0: Datos generales, 1: Pagos, 2: Historial
 
   datosGeneralesForm: FormGroup;
   datosPagosForm: FormGroup;
@@ -30,6 +31,13 @@ export class ContratoEditDrawerComponent implements OnChanges {
   ciudades: CiudadOption[] = [];
   representantes: SelectOption[] = [];
   condicionesIva: SelectOption[] = [];
+
+  // Propiedades para el historial
+  historial: ContratoHistorialItem[] = [];
+  historialColumns: string[] = ['fechaCambio', 'usuarioNombre', 'seccion', 'campo', 'valorPrevio'];
+  loadingHistorial = false;
+  errorHistorial: string | null = null;
+  historialCargado = false;
 
   constructor(
     private fb: FormBuilder,
@@ -70,9 +78,42 @@ export class ContratoEditDrawerComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['contratoId'] && this.contratoId !== null) {
-      this.activeTabIndex = 0;
+      this.activeTabIndex = this.initialTabIndex ?? 0;
+      this.historial = [];
+      this.historialCargado = false;
+      this.errorHistorial = null;
       this.cargarContrato(this.contratoId);
+
+      if (this.activeTabIndex === 2) {
+        this.cargarHistorial();
+      }
     }
+  }
+
+  onTabChange(index: number): void {
+    this.activeTabIndex = index;
+    if (index === 2 && !this.historialCargado && this.contratoId !== null) {
+      this.cargarHistorial();
+    }
+  }
+
+  cargarHistorial(): void {
+    if (this.contratoId === null) return;
+
+    this.loadingHistorial = true;
+    this.errorHistorial = null;
+
+    this.contratosService.getHistorial(this.contratoId).subscribe({
+      next: items => {
+        this.historial = items;
+        this.historialCargado = true;
+        this.loadingHistorial = false;
+      },
+      error: () => {
+        this.loadingHistorial = false;
+        this.errorHistorial = 'No se pudo cargar el historial de cambios del contrato.';
+      }
+    });
   }
 
   private configurarValidacionesCondicionales(): void {

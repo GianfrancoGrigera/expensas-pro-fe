@@ -123,6 +123,11 @@
                             (click)="verContrato(row.id)">
                         <mat-icon>visibility</mat-icon>
                     </button>
+                    <button mat-icon-button
+                            matTooltip="Ver historial de cambios"
+                            (click)="verHistorial(row.id)">
+                        <mat-icon>history</mat-icon>
+                    </button>
                 </td>
             </ng-container>
 
@@ -149,9 +154,8 @@
     </mat-card>
 </div>
 
-<app-contrato-edit-drawer
-  *ngIf="contratoEditandoId !== null"
-  [contratoId]="contratoEditandoId"
-  (closed)="cerrarEdicion()"
-  (saved)="onContratoGuardado()"
-></app-contrato-edit-drawer>
+<app-contrato-edit-drawer *ngIf="contratoEditandoId !== null"
+                          [contratoId]="contratoEditandoId"
+                          [initialTabIndex]="drawerInitialTab"
+                          (closed)="cerrarEdicion()"
+                          (saved)="onContratoGuardado()"></app-contrato-edit-drawer>

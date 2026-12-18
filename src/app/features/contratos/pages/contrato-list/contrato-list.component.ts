@@ -33,6 +33,7 @@ export class ContratoListComponent {
   puedeCrear = false;
 
   contratoEditandoId: number | null = null;
+  drawerInitialTab = 0;
 
   constructor(
     private contratosService: ContratosService,
@@ -114,6 +115,7 @@ export class ContratoListComponent {
   }
 
   abrirEdicion(id: number): void {
+    this.drawerInitialTab = 0;
     this.contratoEditandoId = id;
   }
 
@@ -124,5 +126,10 @@ export class ContratoListComponent {
   onContratoGuardado(): void {
     this.contratoEditandoId = null;
     this.cargarContratos();
+  }
+
+  verHistorial(id: number): void {
+    this.drawerInitialTab = 2;
+    this.contratoEditandoId = id;
   }
 }

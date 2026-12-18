@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { ContratoCreateRequest, ContratoFilter, ContratoListItem, ContratosPaginadosResponse, ContratoUpdateRequest } from '../models/contrato.models';
+import { ContratoCreateRequest, ContratoFilter, ContratoHistorialItem, ContratoListItem, ContratosPaginadosResponse, ContratoUpdateRequest } from '../models/contrato.models';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -42,4 +42,8 @@ export class ContratosService {
   update(id: number, payload: ContratoUpdateRequest): Observable<ContratoListItem> {
     return this.http.put<ContratoListItem>(`${this.apiUrl}/${id}`, payload);
   }
+
+  getHistorial(id: number): Observable<ContratoHistorialItem[]> {
+    return this.http.get<ContratoHistorialItem[]>(`${this.apiUrl}/${id}/historial`);
+}
 }

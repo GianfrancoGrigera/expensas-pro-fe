@@ -9,7 +9,7 @@
   position: fixed;
   top: 0;
   right: 0;
-  width: 480px;
+  width: 640px;
   max-width: 95vw;
   height: 100vh;
   background: #ffffff;
@@ -80,4 +80,41 @@
   background-color: #fdecea;
   color: #b71c1c;
   border: 1px solid #f5c2c7;
+}
+
+.historial-container {
+  padding-top: 16px;
+  overflow-x: auto;
+}
+
+.historial-table {
+  font-size: 13px;
+}
+
+.campo-badge {
+  font-weight: 500;
+}
+
+.valor-anterior {
+  color: #777;
+}
+
+.valor-nuevo {
+  font-weight: 600;
+  color: #3f51b5;
+}
+
+.arrow-icon {
+  font-size: 14px;
+  height: 14px;
+  width: 14px;
+  vertical-align: middle;
+  margin: 0 4px;
+  color: #888;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 20px;
+  color: #777;
 }

@@ -83,3 +83,13 @@ export interface ContratoDetalle extends ContratoCreateRequest {
   id: number;
   estado: string;
 }
+
+export interface ContratoHistorialItem {
+  id: number;
+  seccion: string;
+  campo: string;
+  valorPrevio?: string | null;
+  fechaCambio: string;
+  usuarioId: number;
+  usuarioNombre: string;
+}
