@@ -32,12 +32,13 @@ const routes: Routes = [
         data: { roles: ['Admin', 'Representante', 'Administrativo'] },
         loadChildren: () => import('./features/pedidos/pedidos.module').then(m => m.PedidosModule)
       },
-      // {
-      //   path: 'consorcios',
-      //   canActivate: [RoleGuard],
-      //   data: { roles: ['Admin', 'Representante', 'Administrativo'] },
-      //   // loadChildren: () => import('./features/consorcios/consorcios.module').then(m => m.ConsorciosModule)
-      // },
+      {
+        path: 'pedidos/:pedidoId/consorcios',
+        canActivate: [RoleGuard],
+        data: { roles: ['Admin', 'Representante', 'Administrativo'] },
+        loadChildren: () =>
+          import('./features/consorcios/consorcios.module').then(m => m.ConsorciosModule)
+      },
       // {
       //   path: 'gestiones',
       //   canActivate: [RoleGuard],

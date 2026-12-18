@@ -1,0 +1,164 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <button mat-button type="button" (click)="volverAPedidos()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+        Volver a pedidos
+      </button>
+      <h1>Consorcios del Pedido #{{ pedidoId }}</h1>
+      <p class="subtitle">
+        Estado del pedido: <strong>{{ estadoPedido }}</strong>
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="verHistorial()">
+        <mat-icon>history</mat-icon>
+        Historial
+      </button>
+
+      <button mat-stroked-button type="button" (click)="descargarAnexo()">
+        <mat-icon>description</mat-icon>
+        Descargar Anexo
+      </button>
+
+      <button mat-stroked-button type="button" (click)="descargarListado()">
+        <mat-icon>download</mat-icon>
+        Exportar listado
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        *ngIf="esPedidoPendiente"
+        (click)="abrirNuevo()"
+      >
+        <mat-icon>add</mat-icon>
+        Nuevo Consorcio
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <mat-card class="filter-card">
+    <form [formGroup]="filterForm" class="filter-form">
+      <mat-form-field appearance="outline" class="filter-search">
+        <mat-label>Buscar consorcio</mat-label>
+        <input matInput formControlName="search" placeholder="Código, denominación o domicilio" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </form>
+  </mat-card>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Tabla -->
+  <mat-card class="table-card">
+    <div *ngIf="loading" class="loading-overlay">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <table mat-table [dataSource]="consorcios" class="full-width">
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef>Código</th>
+        <td mat-cell *matCellDef="let row">{{ row.codigo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="denominacion">
+        <th mat-header-cell *matHeaderCellDef>Denominación</th>
+        <td mat-cell *matCellDef="let row">{{ row.denominacion }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="domicilio">
+        <th mat-header-cell *matHeaderCellDef>Domicilio</th>
+        <td mat-cell *matCellDef="let row">{{ row.domicilio }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="ciudad">
+        <th mat-header-cell *matHeaderCellDef>Ciudad / CP</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.ciudadNombre || '—' }} ({{ row.codigoPostal }})
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cantidadUnidades">
+        <th mat-header-cell *matHeaderCellDef>Unidades</th>
+        <td mat-cell *matCellDef="let row">{{ row.cantidadUnidades ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="align-right">Acciones</th>
+        <td mat-cell *matCellDef="let row" class="align-right">
+          <!-- Editar: solo si el pedido está Pendiente -->
+          <button
+            mat-icon-button
+            color="primary"
+            *ngIf="esPedidoPendiente"
+            matTooltip="Editar consorcio"
+            (click)="editarConsorcio($event, row)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <!-- Eliminar: solo si el pedido está Pendiente -->
+          <button
+            mat-icon-button
+            color="warn"
+            *ngIf="esPedidoPendiente"
+            matTooltip="Eliminar consorcio"
+            (click)="eliminarConsorcio($event, row)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+
+          <!-- Cargar deuda: solo si el pedido está Activo -->
+          <button
+            mat-icon-button
+            color="accent"
+            *ngIf="esPedidoActivo"
+            matTooltip="Cargar deuda"
+            (click)="cargarDeuda($event, row)"
+          >
+            <mat-icon>attach_money</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        class="clickable-row"
+        (click)="verConsorcio(row)"
+      ></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty-cell" [attr.colspan]="displayedColumns.length">
+          {{ loading ? '' : 'No se encontraron consorcios para este pedido.' }}
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [length]="total"
+      [pageSize]="pageSize"
+      [pageIndex]="page - 1"
+      [pageSizeOptions]="[5, 10, 25]"
+      (page)="onPageChange($event)"
+    >
+    </mat-paginator>
+  </mat-card>
+</div>
+<app-consorcio-drawer
+  *ngIf="drawerAbierto"
+  [pedidoId]="pedidoId"
+  [consorcioId]="consorcioSeleccionadoId"
+  [modo]="drawerModo"
+  (closed)="cerrarDrawer()"
+  (saved)="onConsorcioGuardado()"
+></app-consorcio-drawer>
