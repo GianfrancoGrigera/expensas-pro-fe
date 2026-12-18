@@ -145,5 +145,6 @@
 <app-contrato-edit-drawer *ngIf="contratoEditandoId !== null"
                           [contratoId]="contratoEditandoId"
                           [initialTabIndex]="drawerInitialTab"
+                          [readOnly]="drawerReadOnly"
                           (closed)="cerrarEdicion()"
                           (saved)="onContratoGuardado()"></app-contrato-edit-drawer>

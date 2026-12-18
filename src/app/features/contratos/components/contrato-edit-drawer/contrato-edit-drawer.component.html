@@ -217,21 +217,31 @@
                  [dataSource]="historial"
                  class="full-width historial-table"
                  *ngIf="!loadingHistorial && !errorHistorial">
-            <ng-container matColumnDef="fecha">
+            <ng-container matColumnDef="fechaCambio">
               <th mat-header-cell
-                  *matHeaderCellDef>Fecha</th>
+                  *matHeaderCellDef>Fecha Y Hora</th>
               <td mat-cell
                   *matCellDef="let row">
-                {{ row.fecha | date:'dd/MM/yyyy HH:mm' }}
+                {{ row.fechaCambio | date:'dd/MM/yyyy HH:mm' }}
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="usuario">
+            <ng-container matColumnDef="usuarioNombre">
               <th mat-header-cell
                   *matHeaderCellDef>Usuario</th>
               <td mat-cell
-                  *matCellDef="let row">{{ row.usuario }}</td>
+                  *matCellDef="let row">{{ row.usuarioNombre }}</td>
             </ng-container>
+
+            <ng-container matColumnDef="seccion">
+              <th mat-header-cell
+                  *matHeaderCellDef>Sección</th>
+              <td mat-cell
+                  *matCellDef="let row">
+                <span class="campo-badge">{{ row.seccion }}</span>
+              </td>
+            </ng-container>
+
 
             <ng-container matColumnDef="campo">
               <th mat-header-cell
@@ -242,7 +252,16 @@
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="cambio">
+            <ng-container matColumnDef="valorPrevio">
+              <th mat-header-cell
+                  *matHeaderCellDef>Valor Previo</th>
+              <td mat-cell
+                  *matCellDef="let row">
+                <span class="campo-badge">{{ row.valorPrevio ? row.valorPrevio : '-' }}</span>
+              </td>
+            </ng-container>
+
+            <!-- <ng-container matColumnDef="cambio">
               <th mat-header-cell
                   *matHeaderCellDef>Cambio</th>
               <td mat-cell
@@ -251,7 +270,7 @@
                 <mat-icon class="arrow-icon">arrow_forward</mat-icon>
                 <span class="valor-nuevo">{{ row.valorNuevo || '—' }}</span>
               </td>
-            </ng-container>
+            </ng-container> -->
 
             <tr mat-header-row
                 *matHeaderRowDef="historialColumns"></tr>
@@ -278,7 +297,7 @@
             type="button"
             (click)="cerrar()"
             [disabled]="saving">Cerrar</button>
-    <button *ngIf="activeTabIndex !== 2"
+    <button *ngIf="!readOnly && activeTabIndex !== 2"
             mat-raised-button
             color="primary"
             type="button"

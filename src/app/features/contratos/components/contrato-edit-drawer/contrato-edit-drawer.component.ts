@@ -18,6 +18,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
   @Output() closed = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
   @Input() initialTabIndex = 0; // 0: Datos generales, 1: Pagos, 2: Historial
+  @Input() readOnly = false;
 
   datosGeneralesForm: FormGroup;
   datosPagosForm: FormGroup;
@@ -210,6 +211,15 @@ export class ContratoEditDrawerComponent implements OnChanges {
           });
         } else {
           aplicarPatch();
+        }
+
+        if (this.readOnly) {
+          this.datosGeneralesForm.disable({ emitEvent: false });
+          this.datosPagosForm.disable({ emitEvent: false });
+        } else {
+          this.datosGeneralesForm.enable({ emitEvent: false });
+          this.datosPagosForm.enable({ emitEvent: false });
+          this.datosGeneralesForm.get('codigoPostal')?.disable({ emitEvent: false });
         }
       },
       error: () => {

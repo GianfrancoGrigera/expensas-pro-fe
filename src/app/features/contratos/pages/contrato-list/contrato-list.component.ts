@@ -31,6 +31,7 @@ export class ContratoListComponent implements AfterViewInit {
 
   contratoEditandoId: number | null = null;
   drawerInitialTab = 0;
+  drawerReadOnly = false;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -89,7 +90,9 @@ export class ContratoListComponent implements AfterViewInit {
   }
 
   verContrato(id: number): void {
-    this.router.navigate(['/contratos', id]);
+    this.drawerInitialTab = 0;
+    this.drawerReadOnly = true;
+    this.contratoEditandoId = id;
   }
 
   nuevoContrato(): void {
