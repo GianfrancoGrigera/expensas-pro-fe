@@ -51,6 +51,13 @@ const routes: Routes = [
       //   // loadChildren: () => import('./features/reportes/reportes.module').then(m => m.ReportesModule)
       // },
       {
+        path: 'usuarios',
+        canActivate: [RoleGuard],
+        data: { roles: ['Admin'] },
+        loadChildren: () =>
+          import('./features/usuarios/usuarios.module').then(m => m.UsuariosModule)
+      },
+      {
         path: '',
         redirectTo: 'contratos',
         pathMatch: 'full'

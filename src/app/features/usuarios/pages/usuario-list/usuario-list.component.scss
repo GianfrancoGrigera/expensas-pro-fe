@@ -1,0 +1,73 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.filter-card {
+  padding: 16px 16px 4px;
+}
+
+.filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .filter-search {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .filter-select {
+    width: 180px;
+  }
+}
+
+.table-card {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.align-right {
+  text-align: right;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 24px;
+  color: #777;
+}

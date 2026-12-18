@@ -48,6 +48,12 @@ export class MainLayoutComponent implements OnInit {
       icon: 'bar_chart',
       route: '/reportes',
       roles: ['Admin', 'Administrativo']
+    },
+    {
+      label: 'Usuarios',
+      icon: 'manage_accounts',
+      route: '/usuarios',
+      roles: ['Admin']
     }
   ];
 
