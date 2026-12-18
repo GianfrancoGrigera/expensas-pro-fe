@@ -148,3 +148,10 @@
         </mat-paginator>
     </mat-card>
 </div>
+
+<app-contrato-edit-drawer
+  *ngIf="contratoEditandoId !== null"
+  [contratoId]="contratoEditandoId"
+  (closed)="cerrarEdicion()"
+  (saved)="onContratoGuardado()"
+></app-contrato-edit-drawer>

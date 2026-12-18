@@ -32,6 +32,8 @@ export class ContratoListComponent {
   filterForm: FormGroup;
   puedeCrear = false;
 
+  contratoEditandoId: number | null = null;
+
   constructor(
     private contratosService: ContratosService,
     private authService: AuthService,
@@ -109,5 +111,18 @@ export class ContratoListComponent {
       default:
         return 'accent';
     }
+  }
+
+  abrirEdicion(id: number): void {
+    this.contratoEditandoId = id;
+  }
+
+  cerrarEdicion(): void {
+    this.contratoEditandoId = null;
+  }
+
+  onContratoGuardado(): void {
+    this.contratoEditandoId = null;
+    this.cargarContratos();
   }
 }

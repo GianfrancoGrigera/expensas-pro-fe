@@ -30,6 +30,10 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatChipsModule } from '@angular/material/chips';
 
+import { MatStepperModule } from '@angular/material/stepper';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+
 const MATERIAL_MODULES = [
   // Layout y navegación
   MatToolbarModule,
@@ -59,7 +63,11 @@ const MATERIAL_MODULES = [
   MatDialogModule,
   MatSnackBarModule,
   MatTooltipModule,
-  MatChipsModule
+  MatChipsModule,
+
+  MatStepperModule,
+  MatTabsModule,
+  MatCheckboxModule
 ];
 
 @NgModule({

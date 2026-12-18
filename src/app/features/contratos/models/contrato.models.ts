@@ -19,6 +19,9 @@ export interface ContratoListItem {
   condicionIvaDescripcion: string;
   usuarioRepresentanteId: number;
   UsuarioRepresentanteNombre: string;
+  envioBoleta: boolean;
+  medioPagoEfectivo: boolean;
+  medioPagoTransferencia: boolean;
 }
 
 export interface ContratoFilter {
@@ -34,4 +37,49 @@ export interface ContratosPaginadosResponse {
   page: number;
   pageSize: number;
   total: number;
+}
+
+export interface ContratoCreateRequest {
+  codigo: string;
+  denominacion: string;
+  domicilio: string;
+  codigoPostal: string;
+  ciudadId: number;
+  telefono: string;
+  emailPrincipal: string;
+  personaContacto: string;
+  usuarioRepresentanteId: number;
+  emailAdministrador: string;
+  envioBoletaUsuarioFinal: boolean;
+  condicionIvaId: number;
+  cuit: string;
+  medioPagoEfectivo: boolean;
+  medioPagoTransferencia: boolean;
+  cbu?: string | null;
+  domicilioPuntoPago?: string | null;
+}
+
+
+export interface ContratoUpdateRequest {
+  denominacion: string;
+  domicilio: string;
+  codigoPostal: string;
+  ciudadId: number;
+  telefono: string;
+  emailPrincipal: string;
+  personaContacto: string;
+  usuarioRepresentanteId: number;
+  emailAdministrador: string;
+  envioBoletaUsuarioFinal: boolean;
+  condicionIvaId: number;
+  cuit: string;
+  medioPagoEfectivo: boolean;
+  medioPagoTransferencia: boolean;
+  cbu?: string | null;
+  domicilioPuntoPago?: string | null;
+}
+
+export interface ContratoDetalle extends ContratoCreateRequest {
+  id: number;
+  estado: string;
 }

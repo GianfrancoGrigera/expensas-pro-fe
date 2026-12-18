@@ -1,0 +1,174 @@
+<div class="drawer-backdrop" (click)="cerrar()"></div>
+
+<aside class="drawer-panel">
+  <div class="drawer-header">
+    <div>
+      <h2>Editar contrato</h2>
+      <span class="codigo-badge" *ngIf="codigoSoloLectura">{{ codigoSoloLectura }}</span>
+    </div>
+    <button mat-icon-button type="button" (click)="cerrar()" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div *ngIf="loading" class="drawer-loading">
+    <mat-spinner diameter="32"></mat-spinner>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <div class="drawer-body" *ngIf="!loading">
+    <mat-tab-group [(selectedIndex)]="activeTabIndex">
+      <!-- TAB 1: DATOS GENERALES -->
+      <mat-tab label="Datos generales">
+        <form [formGroup]="datosGeneralesForm" class="tab-form" novalidate>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Denominación</mat-label>
+            <input matInput formControlName="denominacion" />
+            <mat-error *ngIf="datosGeneralesForm.get('denominacion')?.hasError('required')">
+              La denominación es obligatoria.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Domicilio</mat-label>
+            <input matInput formControlName="domicilio" />
+            <mat-error *ngIf="datosGeneralesForm.get('domicilio')?.hasError('required')">
+              El domicilio es obligatorio.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Código postal</mat-label>
+            <input matInput formControlName="codigoPostal" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Provincia</mat-label>
+            <mat-select formControlName="provinciaId">
+              <mat-option *ngFor="let p of provincias" [value]="p.id">{{ p.nombre }}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="datosGeneralesForm.get('provinciaId')?.hasError('required')">
+              Seleccioná una provincia.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Ciudad</mat-label>
+            <mat-select formControlName="ciudadId">
+              <mat-option *ngFor="let c of ciudades" [value]="c.id">{{ c.nombre }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Teléfono</mat-label>
+            <input matInput formControlName="telefono" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email principal</mat-label>
+            <input matInput type="email" formControlName="emailPrincipal" />
+            <mat-error *ngIf="datosGeneralesForm.get('emailPrincipal')?.hasError('email')">
+              Email inválido.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Persona de contacto</mat-label>
+            <input matInput formControlName="personaContacto" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Representante</mat-label>
+            <mat-select formControlName="usuarioRepresentanteId">
+              <mat-option *ngFor="let r of representantes" [value]="r.id">{{ r.nombre }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email administrador</mat-label>
+            <input matInput type="email" formControlName="emailAdministrador" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Condición IVA</mat-label>
+            <mat-select formControlName="condicionIvaId">
+              <mat-option *ngFor="let iva of condicionesIva" [value]="iva.id">{{ iva.nombre }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>CUIT</mat-label>
+            <input matInput formControlName="cuit" maxlength="11" />
+            <mat-error *ngIf="datosGeneralesForm.get('cuit')?.hasError('pattern')">
+              Debe tener 11 dígitos numéricos.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-checkbox formControlName="envioBoletaUsuarioFinal">
+            Envío de boleta a usuario final
+          </mat-checkbox>
+        </form>
+      </mat-tab>
+
+      <!-- TAB 2: DATOS DE PAGOS -->
+      <mat-tab label="Datos de pagos">
+        <form [formGroup]="datosPagosForm" class="tab-form" novalidate>
+          <div class="checkbox-group">
+            <mat-checkbox formControlName="medioPagoEfectivo">Efectivo</mat-checkbox>
+            <mat-checkbox formControlName="medioPagoTransferencia">Transferencia bancaria</mat-checkbox>
+          </div>
+
+          <div *ngIf="datosPagosForm.hasError('sinMedioPago') && datosPagosForm.touched" class="validation-note">
+            Debés seleccionar al menos un medio de pago.
+          </div>
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width"
+            *ngIf="datosPagosForm.get('medioPagoTransferencia')?.value"
+          >
+            <mat-label>CBU (22 dígitos)</mat-label>
+            <input matInput formControlName="cbu" maxlength="22" />
+            <mat-error *ngIf="datosPagosForm.get('cbu')?.hasError('pattern')">
+              El CBU debe tener 22 dígitos numéricos.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width"
+            *ngIf="datosPagosForm.get('medioPagoEfectivo')?.value"
+          >
+            <mat-label>Domicilio punto de pago</mat-label>
+            <input matInput formControlName="domicilioPuntoPago" />
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width"
+            *ngIf="datosPagosForm.get('medioPagoEfectivo')?.value"
+          >
+            <mat-label>Código postal punto de pago</mat-label>
+            <input matInput formControlName="codigoPostalPuntoPago" />
+          </mat-form-field>
+        </form>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div class="drawer-footer">
+    <button mat-button type="button" (click)="cerrar()" [disabled]="saving">Cerrar</button>
+    <button mat-raised-button color="primary" type="button" (click)="guardar()" [disabled]="saving || loading">
+      <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+      <span *ngIf="!saving">Guardar cambios</span>
+    </button>
+  </div>
+</aside>

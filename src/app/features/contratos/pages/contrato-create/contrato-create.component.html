@@ -1,0 +1,223 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Nuevo contrato</h1>
+      <p class="subtitle">Completá ambas secciones para dar de alta el contrato</p>
+    </div>
+
+    <button mat-stroked-button type="button" (click)="cancelar()">
+      <mat-icon>close</mat-icon>
+      Cancelar
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <mat-card class="stepper-card">
+    <mat-stepper #stepper [linear]="true">
+      <!-- SECCIÓN 1: DATOS GENERALES -->
+      <mat-step [stepControl]="datosGeneralesForm" label="Datos generales">
+        <form [formGroup]="datosGeneralesForm" class="step-form" novalidate>
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Código</mat-label>
+              <input matInput formControlName="codigo" placeholder="Ej: CTR-001" />
+              <mat-error *ngIf="datosGeneralesForm.get('codigo')?.hasError('required')">
+                El código es obligatorio.
+              </mat-error>
+              <mat-error *ngIf="datosGeneralesForm.get('codigo')?.hasError('duplicado')">
+                Ya existe un contrato con este código.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Denominación</mat-label>
+              <input matInput formControlName="denominacion" />
+              <mat-error *ngIf="datosGeneralesForm.get('denominacion')?.hasError('required')">
+                La denominación es obligatoria.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Domicilio</mat-label>
+              <input matInput formControlName="domicilio" />
+              <mat-error *ngIf="datosGeneralesForm.get('domicilio')?.hasError('required')">
+                El domicilio es obligatorio.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Provincia</mat-label>
+              <mat-select formControlName="provinciaId">
+                <mat-option *ngFor="let p of provincias" [value]="p.id">{{ p.nombre }}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="datosGeneralesForm.get('provinciaId')?.hasError('required')">
+                Seleccioná una provincia.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Ciudad</mat-label>
+              <mat-select formControlName="ciudadId">
+                <mat-option *ngFor="let c of ciudades" [value]="c.id">{{ c.nombre }}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="datosGeneralesForm.get('ciudadId')?.hasError('required')">
+                Seleccioná una ciudad.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Código postal</mat-label>
+              <input matInput formControlName="codigoPostal" placeholder="Se completa según la ciudad" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Teléfono</mat-label>
+              <input matInput formControlName="telefono" />
+              <mat-error *ngIf="datosGeneralesForm.get('telefono')?.hasError('required')">
+                El teléfono es obligatorio.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email principal</mat-label>
+              <input matInput type="email" formControlName="emailPrincipal" />
+              <mat-error *ngIf="datosGeneralesForm.get('emailPrincipal')?.hasError('required')">
+                El email principal es obligatorio.
+              </mat-error>
+              <mat-error *ngIf="datosGeneralesForm.get('emailPrincipal')?.hasError('email')">
+                Ingresá un email válido.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Persona de contacto</mat-label>
+              <input matInput formControlName="personaContacto" />
+              <mat-error *ngIf="datosGeneralesForm.get('personaContacto')?.hasError('required')">
+                La persona de contacto es obligatoria.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Representante</mat-label>
+              <mat-select formControlName="usuarioRepresentanteId">
+                <mat-option *ngFor="let r of representantes" [value]="r.id">{{ r.nombre }}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="datosGeneralesForm.get('usuarioRepresentanteId')?.hasError('required')">
+                Seleccioná un representante.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email administrador</mat-label>
+              <input matInput type="email" formControlName="emailAdministrador" />
+              <mat-error *ngIf="datosGeneralesForm.get('emailAdministrador')?.hasError('required')">
+                El email del administrador es obligatorio.
+              </mat-error>
+              <mat-error *ngIf="datosGeneralesForm.get('emailAdministrador')?.hasError('email')">
+                Ingresá un email válido.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Condición IVA</mat-label>
+              <mat-select formControlName="condicionIvaId">
+                <mat-option *ngFor="let iva of condicionesIva" [value]="iva.id">{{ iva.nombre }}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="datosGeneralesForm.get('condicionIvaId')?.hasError('required')">
+                Seleccioná una condición de IVA.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>CUIT (11 dígitos sin guiones)</mat-label>
+              <input matInput formControlName="cuit" maxlength="11" />
+              <mat-error *ngIf="datosGeneralesForm.get('cuit')?.hasError('required')">
+                El CUIT es obligatorio.
+              </mat-error>
+              <mat-error *ngIf="datosGeneralesForm.get('cuit')?.hasError('pattern')">
+                Debe tener exactamente 11 dígitos numéricos.
+              </mat-error>
+            </mat-form-field>
+
+            <div class="checkbox-row full-span">
+              <mat-checkbox formControlName="envioBoletaUsuarioFinal">
+                Envío de boleta a usuario final
+              </mat-checkbox>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+            <button mat-raised-button color="primary" type="button" (click)="avanzarASeccionPagos()">
+              Siguiente
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </form>
+      </mat-step>
+
+      <!-- SECCIÓN 2: DATOS DE PAGOS -->
+      <mat-step [stepControl]="datosPagosForm" label="Datos de pagos">
+        <form [formGroup]="datosPagosForm" (ngSubmit)="onSubmit()" class="step-form" novalidate>
+          <div class="checkbox-group">
+            <mat-checkbox formControlName="medioPagoEfectivo">Efectivo</mat-checkbox>
+            <mat-checkbox formControlName="medioPagoTransferencia">Transferencia bancaria</mat-checkbox>
+          </div>
+
+          <div *ngIf="datosPagosForm.hasError('sinMedioPago') && datosPagosForm.touched" class="validation-note">
+            Debés seleccionar al menos un medio de pago.
+          </div>
+
+          <div class="form-grid" *ngIf="datosPagosForm.get('medioPagoTransferencia')?.value">
+            <mat-form-field appearance="outline" class="full-span">
+              <mat-label>CBU (22 dígitos)</mat-label>
+              <input matInput formControlName="cbu" maxlength="22" />
+              <mat-error *ngIf="datosPagosForm.get('cbu')?.hasError('required')">
+                El CBU es obligatorio si se habilita transferencia.
+              </mat-error>
+              <mat-error *ngIf="datosPagosForm.get('cbu')?.hasError('pattern')">
+                El CBU debe tener exactamente 22 dígitos numéricos.
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-grid" *ngIf="datosPagosForm.get('medioPagoEfectivo')?.value">
+            <mat-form-field appearance="outline">
+              <mat-label>Domicilio punto de pago</mat-label>
+              <input matInput formControlName="domicilioPuntoPago" />
+              <mat-error *ngIf="datosPagosForm.get('domicilioPuntoPago')?.hasError('required')">
+                El domicilio del punto de pago es obligatorio.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Código postal punto de pago</mat-label>
+              <input matInput formControlName="codigoPostalPuntoPago" />
+              <mat-error *ngIf="datosPagosForm.get('codigoPostalPuntoPago')?.hasError('required')">
+                El código postal del punto de pago es obligatorio.
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="step-actions">
+            <button mat-stroked-button type="button" matStepperPrevious [disabled]="saving">
+              <mat-icon>arrow_back</mat-icon>
+              Anterior
+            </button>
+            <button mat-button type="button" (click)="cancelar()" [disabled]="saving">
+              Cancelar
+            </button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+              <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+              <span *ngIf="!saving">Crear contrato</span>
+            </button>
+          </div>
+        </form>
+      </mat-step>
+    </mat-stepper>
+  </mat-card>
+</div>

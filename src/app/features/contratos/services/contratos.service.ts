@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { ContratoFilter, ContratoListItem, ContratosPaginadosResponse } from '../models/contrato.models';
+import { ContratoCreateRequest, ContratoFilter, ContratoListItem, ContratosPaginadosResponse, ContratoUpdateRequest } from '../models/contrato.models';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -33,5 +33,13 @@ export class ContratosService {
 
   getById(id: number): Observable<ContratoListItem> {
     return this.http.get<ContratoListItem>(`${this.apiUrl}/${id}`);
+  }
+
+  create(payload: ContratoCreateRequest): Observable<ContratoListItem> {
+    return this.http.post<ContratoListItem>(this.apiUrl, payload);
+  }
+
+  update(id: number, payload: ContratoUpdateRequest): Observable<ContratoListItem> {
+    return this.http.put<ContratoListItem>(`${this.apiUrl}/${id}`, payload);
   }
 }
