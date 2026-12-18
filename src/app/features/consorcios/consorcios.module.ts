@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ConsorciosRoutingModule } from './consorcios-routing.module';
 import { ConsorcioListComponent } from './pages/consorcio-list/consorcio-list.component';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MaterialModule } from 'src/app/shared/materia.module';
+import { MaterialModule } from 'src/app/shared/material.module';
 import { ConsorcioDrawerComponent } from './components/consorcio-drawer/consorcio-drawer.component';
 
 

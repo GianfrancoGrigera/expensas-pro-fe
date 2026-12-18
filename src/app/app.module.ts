@@ -8,7 +8,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthModule } from './features/auth/auth.module';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
-import { MaterialModule } from './shared/materia.module';
+import { MaterialModule } from './shared/material.module';
 
 @NgModule({
   declarations: [

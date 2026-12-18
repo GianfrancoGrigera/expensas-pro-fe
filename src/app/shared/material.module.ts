@@ -19,7 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 // Tablas y paginación
 import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
 
 // Feedback y overlays
@@ -33,6 +33,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { PaginatorEsIntl } from './utils/paginator-es.intl';
 
 const MATERIAL_MODULES = [
   // Layout y navegación
@@ -72,6 +73,9 @@ const MATERIAL_MODULES = [
 
 @NgModule({
   imports: [MATERIAL_MODULES],
-  exports: [MATERIAL_MODULES]
+  exports: [MATERIAL_MODULES],
+  providers: [
+    { provide: MatPaginatorIntl, useClass: PaginatorEsIntl }
+  ]
 })
 export class MaterialModule { }

@@ -22,9 +22,6 @@ export class ContratoListComponent implements AfterViewInit {
     'acciones'
   ];
 
-  total = 0;
-  page = 1;
-  pageSize = 10;
   loading = false;
   errorMessage: string | null = null;
   dataSource = new MatTableDataSource<ContratoListItem>([]);
@@ -56,7 +53,6 @@ export class ContratoListComponent implements AfterViewInit {
     this.filterForm.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged())
       .subscribe(() => {
-        this.page = 1;
         this.cargarContratos();
       });
   }
@@ -75,8 +71,6 @@ export class ContratoListComponent implements AfterViewInit {
       .getContratos({
         busqueda,
         activo,
-        page: this.page,
-        pageSize: this.pageSize
       })
       .subscribe({
         next: res => {

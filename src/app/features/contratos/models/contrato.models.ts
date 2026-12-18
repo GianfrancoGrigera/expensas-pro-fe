@@ -28,8 +28,6 @@ export interface ContratoFilter {
   busqueda?: string;
   activo?: boolean;
   provinciaId?: number;
-  page?: number;
-  pageSize?: number;
 }
 
 export interface ContratoCreateRequest {

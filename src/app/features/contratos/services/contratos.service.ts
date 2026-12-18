@@ -21,12 +21,6 @@ export class ContratosService {
     if (filtro.activo !== undefined) {
       params = params.set('activo', filtro.activo);
     }
-    if (filtro.page) {
-      params = params.set('page', filtro.page.toString());
-    }
-    if (filtro.pageSize) {
-      params = params.set('pageSize', filtro.pageSize.toString());
-    }
 
     return this.http.get<ContratoListItem[]>(this.apiUrl, { params });
   }
