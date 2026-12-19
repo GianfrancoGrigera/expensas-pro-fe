@@ -1,0 +1,71 @@
+<div class="drawer-backdrop" (click)="cerrar()"></div>
+
+<aside class="drawer-panel">
+  <div class="drawer-header">
+    <div>
+      <h2>Historial de cambios</h2>
+      <p class="subtitle">Pedido #{{ pedidoId }}</p>
+    </div>
+    <button mat-icon-button type="button" (click)="cerrar()" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div *ngIf="loading" class="drawer-loading">
+    <mat-spinner diameter="32"></mat-spinner>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <div class="drawer-body" *ngIf="!loading && !errorMessage">
+    <table mat-table [dataSource]="historial" class="full-width" *ngIf="historial.length > 0; else sinDatos">
+      <ng-container matColumnDef="fechaCambio">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let row">{{ row.fechaCambio | date: 'dd/MM/yyyy HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="usuarioNombre">
+        <th mat-header-cell *matHeaderCellDef>Usuario</th>
+        <td mat-cell *matCellDef="let row">{{ row.usuarioNombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="codigoConsorcio">
+        <th mat-header-cell *matHeaderCellDef>Consorcio</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.codigoConsorcio || '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="propiedadCambio">
+        <th mat-header-cell *matHeaderCellDef>Propiedad</th>
+        <td mat-cell *matCellDef="let row">{{ row.propiedadCambio }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="valorPrevio">
+        <th mat-header-cell *matHeaderCellDef>Valor previo</th>
+        <td mat-cell *matCellDef="let row">{{ row.valorPrevio || '—' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <ng-template #sinDatos>
+      <div class="empty-state">
+        <mat-icon>history</mat-icon>
+        <p>No hay cambios registrados para los consorcios de este pedido.</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div class="drawer-footer">
+    <button mat-button type="button" (click)="cerrar()">Cerrar</button>
+  </div>
+</aside>

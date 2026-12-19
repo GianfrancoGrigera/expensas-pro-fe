@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CiudadOption, SelectOption } from 'src/app/core/models/options.models';
+import { CiudadOption, SelectOption, SelectOptionWithDescription } from 'src/app/core/models/options.models';
 import { ConsorciosService } from '../../services/consorcios.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,7 +13,7 @@ import { HttpErrorResponse } from '@angular/common/http';
   templateUrl: './consorcio-drawer.component.html',
   styleUrls: ['./consorcio-drawer.component.scss']
 })
-export class ConsorcioDrawerComponent implements OnChanges {
+export class ConsorcioDrawerComponent implements OnInit, OnChanges {
   @Input() pedidoId!: number;
   @Input() consorcioId: number | null = null;
   @Input() modo: 'create' | 'edit' | 'view' = 'view';
@@ -29,6 +29,8 @@ export class ConsorcioDrawerComponent implements OnChanges {
   saving = false;
   errorMessage: string | null = null;
 
+  condicionesIva: SelectOptionWithDescription[] = [];
+
   constructor(
     private fb: FormBuilder,
     private consorciosService: ConsorciosService,
@@ -42,8 +44,12 @@ export class ConsorcioDrawerComponent implements OnChanges {
       provinciaId: [null, [Validators.required]],
       ciudadId: [{ value: null, disabled: true }, [Validators.required]],
       codigoPostal: [{ value: '', disabled: true }, [Validators.required, Validators.maxLength(20)]],
-      cantidadUnidades: [null, [Validators.min(1)]],
-      cuit: ['', [Validators.pattern(/^\d{11}$/)]]
+      unidadesFuncionales: [null, [Validators.min(1)]],
+      cuit: ['', [Validators.pattern(/^\d{11}$/)]],
+      barrioPrivado: [false],
+      cbuCuit: ['', [Validators.pattern(/^\d{11}$/)]],
+      cbu: ['', Validators.pattern(/^\d{22}$/)],
+      condicionIvaId: [null, [Validators.required]]
     });
 
     this.configurarCascadaUbicacion();
@@ -65,6 +71,10 @@ export class ConsorcioDrawerComponent implements OnChanges {
     if (this.isCreate) return 'Nuevo consorcio';
     if (this.isEdit) return 'Editar consorcio';
     return 'Detalle del consorcio';
+  }
+
+  ngOnInit(): void {
+    this.cargarDatosReferencias();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -109,23 +119,31 @@ export class ConsorcioDrawerComponent implements OnChanges {
     this.loading = true;
 
     forkJoin({
-      consorcio: this.consorciosService.getById(this.pedidoId, id),
+      consorcio: this.consorciosService.getById(id),
       provincias: this.dataService.getProvincias()
     }).subscribe({
       next: ({ consorcio, provincias }) => {
         this.provincias = provincias;
 
         const aplicarDatos = () => {
+          const ciudadActual = this.ciudades.find(
+            (c) => Number(c.id) === Number(consorcio.ciudadId),
+          );
+
           this.form.patchValue(
             {
               codigo: consorcio.codigo,
               denominacion: consorcio.denominacion,
               domicilio: consorcio.domicilio,
-              // provinciaId: consorcio.provinciaId ?? null,
               ciudadId: consorcio.ciudadId,
-              // codigoPostal: consorcio.codigoPostal,
-              // cantidadUnidades: consorcio.cantidadUnidades ?? null,
-              cuit: consorcio.cuit ?? ''
+              provinciaId: consorcio.provinciaId ?? null,
+              codigoPostal: ciudadActual?.codigoPostal || '',
+              cuit: consorcio.cuit ?? '',
+              unidadesFuncionales: consorcio.unidadesFuncionales ?? null,
+              barrioPrivado: consorcio.barrioPrivado,
+              cbuCuit: consorcio.cbuCuit ?? '',
+              cbu: consorcio.cbu ?? '',
+              condicionIvaId: consorcio.condicionIvaId
             },
             { emitEvent: false }
           );
@@ -144,21 +162,20 @@ export class ConsorcioDrawerComponent implements OnChanges {
           this.loading = false;
         };
 
-        // TODO: VER ESTO
-        // if (consorcio.provinciaId) {
-        //   this.dataService.getCiudadesByProvincia(consorcio.provinciaId).subscribe({
-        //     next: ciudades => {
-        //       this.ciudades = ciudades;
-        //       aplicarDatos();
-        //     },
-        //     error: () => {
-        //       this.loading = false;
-        //       this.errorMessage = 'No se pudieron cargar las ciudades del consorcio.';
-        //     }
-        //   });
-        // } else {
-        //   aplicarDatos();
-        // }
+        if (consorcio.provinciaId) {
+          this.dataService.getCiudadesByProvincia(consorcio.provinciaId).subscribe({
+            next: ciudades => {
+              this.ciudades = ciudades;
+              aplicarDatos();
+            },
+            error: () => {
+              this.loading = false;
+              this.errorMessage = 'No se pudieron cargar las ciudades del consorcio.';
+            }
+          });
+        } else {
+          aplicarDatos();
+        }
         aplicarDatos();
       },
       error: () => {
@@ -197,6 +214,19 @@ export class ConsorcioDrawerComponent implements OnChanges {
     });
   }
 
+  private cargarDatosReferencias(): void {
+    forkJoin({
+      condicionesIva: this.dataService.getCondicionesIva()
+    }).subscribe({
+      next: ({ condicionesIva }) => {
+        this.condicionesIva = condicionesIva;
+      },
+      error: () => {
+        this.errorMessage = 'No se pudieron cargar los catálogos del formulario.';
+      }
+    });
+  }
+
   guardar(): void {
     if (this.isView) return;
     this.errorMessage = null;
@@ -213,20 +243,20 @@ export class ConsorcioDrawerComponent implements OnChanges {
       codigo: raw.codigo,
       denominacion: raw.denominacion.trim(),
       domicilio: raw.domicilio.trim(),
-      // codigoPostal: raw.codigoPostal.trim(),
-      ciudadId: Number(raw.ciudadId),
-      // cantidadUnidades: raw.cantidadUnidades ? Number(raw.cantidadUnidades) : undefined,
+      unidadesFuncionales: raw.unidadesFuncionales ? Number(raw.unidadesFuncionales) : undefined,
       cuit: raw.cuit?.trim() || null,
       cbu: raw.cbu?.trim() || null,
       cbuCuit: raw.cbuCuit?.trim() || null,
-      condicionIvaId: Number(raw.condicionIvaId)
+      ciudadId: Number(raw.ciudadId),
+      condicionIvaId: Number(raw.condicionIvaId),
+      barrioPrivado: Boolean(raw.barrioPrivado),
+      pedidoId: this.pedidoId
     };
 
     const request$ =
       this.isEdit && this.consorcioId !== null
-        ? this.consorciosService.update(this.pedidoId, this.consorcioId, basePayload)
-        : this.consorciosService.create(this.pedidoId, {
-            // codigo: raw.codigo,
+        ? this.consorciosService.update(this.consorcioId, basePayload)
+        : this.consorciosService.create({
             ...basePayload
           } as ConsorcioCreateRequest);
 

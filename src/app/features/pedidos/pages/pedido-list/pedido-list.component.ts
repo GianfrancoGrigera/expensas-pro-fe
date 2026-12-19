@@ -108,7 +108,7 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
   }
 
   verDetalle(id: number): void {
-    this.router.navigate(['/pedidos', id]);
+    this.router.navigate(['/pedidos', id, 'consorcios']);
   }
 
   duplicarPedido(pedido: PedidoListItem): void {

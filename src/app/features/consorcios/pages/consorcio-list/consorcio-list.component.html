@@ -63,7 +63,7 @@
       <mat-spinner diameter="36"></mat-spinner>
     </div>
 
-    <table mat-table [dataSource]="consorcios" class="full-width">
+    <table mat-table [dataSource]="dataSource" class="full-width">
       <ng-container matColumnDef="codigo">
         <th mat-header-cell *matHeaderCellDef>Código</th>
         <td mat-cell *matCellDef="let row">{{ row.codigo }}</td>
@@ -80,15 +80,17 @@
       </ng-container>
 
       <ng-container matColumnDef="ciudad">
-        <th mat-header-cell *matHeaderCellDef>Ciudad / CP</th>
+        <th mat-header-cell *matHeaderCellDef>Ciudad</th>
         <td mat-cell *matCellDef="let row">
-          {{ row.ciudadNombre || '—' }} ({{ row.codigoPostal }})
+          {{ row.ciudadNombre || '—' }}
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="cantidadUnidades">
-        <th mat-header-cell *matHeaderCellDef>Unidades</th>
-        <td mat-cell *matCellDef="let row">{{ row.cantidadUnidades ?? '—' }}</td>
+      <ng-container matColumnDef="cuit">
+        <th mat-header-cell *matHeaderCellDef>CUIT</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.cuit || '—' }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="acciones">
@@ -145,11 +147,8 @@
     </table>
 
     <mat-paginator
-      [length]="total"
-      [pageSize]="pageSize"
-      [pageIndex]="page - 1"
+      [pageSize]="10"
       [pageSizeOptions]="[5, 10, 25]"
-      (page)="onPageChange($event)"
     >
     </mat-paginator>
   </mat-card>
@@ -162,3 +161,8 @@
   (closed)="cerrarDrawer()"
   (saved)="onConsorcioGuardado()"
 ></app-consorcio-drawer>
+<app-consorcio-historial-drawer
+  *ngIf="historialDrawerAbierto"
+  [pedidoId]="pedidoId"
+  (closed)="cerrarHistorial()"
+></app-consorcio-historial-drawer>

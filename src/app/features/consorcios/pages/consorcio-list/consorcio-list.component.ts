@@ -1,18 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { ConsorcioListItem } from '../../models/consorcio.models';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConsorciosService } from '../../services/consorcios.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { PageEvent } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
 
 @Component({
   selector: 'app-consorcio-list',
   templateUrl: './consorcio-list.component.html',
   styleUrls: ['./consorcio-list.component.scss']
 })
-export class ConsorcioListComponent implements OnInit {
+export class ConsorcioListComponent implements OnInit, AfterViewInit {
   pedidoId!: number;
   estadoPedido = ''; // Ej: 'Pendiente' | 'Activo' | 'Completado' | 'Cancelado'
 
@@ -21,14 +22,11 @@ export class ConsorcioListComponent implements OnInit {
     'denominacion',
     'domicilio',
     'ciudad',
-    'cantidadUnidades',
+    'cuit',
     'acciones'
   ];
 
-  consorcios: ConsorcioListItem[] = [];
-  total = 0;
-  page = 1;
-  pageSize = 10;
+  dataSource = new MatTableDataSource<ConsorcioListItem>([]);
   loading = false;
   errorMessage: string | null = null;
   filterForm: FormGroup;
@@ -37,6 +35,10 @@ export class ConsorcioListComponent implements OnInit {
   drawerAbierto = false;
   drawerModo: 'create' | 'edit' | 'view' = 'view';
   consorcioSeleccionadoId: number | null = null;
+
+  historialDrawerAbierto = false;
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   constructor(
     private route: ActivatedRoute,
@@ -73,7 +75,6 @@ export class ConsorcioListComponent implements OnInit {
     this.filterForm.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged())
       .subscribe(() => {
-        this.page = 1;
         this.cargarConsorcios();
       });
   }
@@ -83,15 +84,10 @@ export class ConsorcioListComponent implements OnInit {
     this.errorMessage = null;
 
     this.consorciosService
-      .getConsorcios(this.pedidoId, {
-        search: this.filterForm.value.search,
-        page: this.page,
-        pageSize: this.pageSize
-      })
+      .getConsorcios(this.pedidoId, this.filterForm.value.search,)
       .subscribe({
         next: res => {
-          this.consorcios = res.items;
-          this.total = res.total;
+          this.dataSource.data = res;
           this.loading = false;
         },
         error: () => {
@@ -99,12 +95,6 @@ export class ConsorcioListComponent implements OnInit {
           this.errorMessage = 'No se pudieron cargar los consorcios del pedido.';
         }
       });
-  }
-
-  onPageChange(event: PageEvent): void {
-    this.page = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.cargarConsorcios();
   }
 
   volverAPedidos(): void {
@@ -122,6 +112,10 @@ export class ConsorcioListComponent implements OnInit {
     this.drawerModo = 'view';
     this.consorcioSeleccionadoId = row.id;
     this.drawerAbierto = true;
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
   }
 
   editarConsorcio(event: MouseEvent, row: ConsorcioListItem): void {
@@ -145,7 +139,12 @@ export class ConsorcioListComponent implements OnInit {
   }
 
   verHistorial(): void {
-    this.router.navigate(['/pedidos', this.pedidoId, 'consorcios', 'historial']);
+    this.drawerAbierto = false;
+    this.historialDrawerAbierto = true;
+  }
+
+  cerrarHistorial(): void {
+    this.historialDrawerAbierto = false;
   }
 
   descargarAnexo(): void {

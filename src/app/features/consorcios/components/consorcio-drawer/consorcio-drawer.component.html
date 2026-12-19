@@ -1,29 +1,42 @@
-<div class="drawer-backdrop" (click)="cerrar()"></div>
+<div class="drawer-backdrop"
+     (click)="cerrar()"></div>
 
 <aside class="drawer-panel">
   <div class="drawer-header">
     <h2>{{ titulo }}</h2>
-    <button mat-icon-button type="button" (click)="cerrar()" aria-label="Cerrar">
+    <button mat-icon-button
+            type="button"
+            (click)="cerrar()"
+            aria-label="Cerrar">
       <mat-icon>close</mat-icon>
     </button>
   </div>
 
   <mat-divider></mat-divider>
 
-  <div *ngIf="loading" class="drawer-loading">
+  <div *ngIf="loading"
+       class="drawer-loading">
     <mat-spinner diameter="32"></mat-spinner>
   </div>
 
-  <div *ngIf="errorMessage" class="alert-error">
+  <div *ngIf="errorMessage"
+       class="alert-error">
     <mat-icon>error_outline</mat-icon>
     <span>{{ errorMessage }}</span>
   </div>
 
-  <div class="drawer-body" *ngIf="!loading">
-    <form [formGroup]="form" class="drawer-form" novalidate>
-      <mat-form-field appearance="outline" class="full-width">
+  <div class="drawer-body"
+       *ngIf="!loading">
+    <form [formGroup]="form"
+          class="drawer-form"
+          novalidate>
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Código</mat-label>
-        <input matInput formControlName="codigo" placeholder="Ej: CNS-001" />
+        <input matInput
+               formControlName="codigo"
+               type="number"
+               placeholder="Ej: CNS-001" />
         <mat-error *ngIf="form.get('codigo')?.hasError('required')">
           El código es obligatorio.
         </mat-error>
@@ -32,81 +45,140 @@
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Denominación</mat-label>
-        <input matInput formControlName="denominacion" />
+        <input matInput
+               formControlName="denominacion" />
         <mat-error *ngIf="form.get('denominacion')?.hasError('required')">
           La denominación es obligatoria.
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Domicilio</mat-label>
-        <input matInput formControlName="domicilio" />
+        <input matInput
+               formControlName="domicilio" />
         <mat-error *ngIf="form.get('domicilio')?.hasError('required')">
           El domicilio es obligatorio.
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Provincia</mat-label>
         <mat-select formControlName="provinciaId">
-          <mat-option *ngFor="let p of provincias" [value]="p.id">{{ p.nombre }}</mat-option>
+          <mat-option *ngFor="let p of provincias"
+                      [value]="p.id">{{ p.nombre }}</mat-option>
         </mat-select>
         <mat-error *ngIf="form.get('provinciaId')?.hasError('required')">
           Seleccioná una provincia.
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Ciudad</mat-label>
         <mat-select formControlName="ciudadId">
-          <mat-option *ngFor="let c of ciudades" [value]="c.id">{{ c.nombre }}</mat-option>
+          <mat-option *ngFor="let c of ciudades"
+                      [value]="c.id">{{ c.nombre }}</mat-option>
         </mat-select>
         <mat-error *ngIf="form.get('ciudadId')?.hasError('required')">
           Seleccioná una ciudad.
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Código postal</mat-label>
-        <input matInput formControlName="codigoPostal" placeholder="Se completa según la ciudad" />
+        <input matInput
+               formControlName="codigoPostal"
+               placeholder="Se completa según la ciudad" />
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>Cantidad de unidades</mat-label>
-        <input matInput type="number" formControlName="cantidadUnidades" />
-        <mat-error *ngIf="form.get('cantidadUnidades')?.hasError('min')">
+        <input matInput
+               type="number"
+               formControlName="unidadesFuncionales" />
+        <mat-error *ngIf="form.get('unidadesFuncionales')?.hasError('min')">
           Debe ser mayor a 0.
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline"
+                      class="full-width">
         <mat-label>CUIT (11 dígitos sin guiones)</mat-label>
-        <input matInput formControlName="cuit" maxlength="11" />
+        <input matInput
+               formControlName="cuit"
+               maxlength="11" />
         <mat-error *ngIf="form.get('cuit')?.hasError('pattern')">
           Debe tener exactamente 11 dígitos numéricos.
         </mat-error>
       </mat-form-field>
+
+      <mat-form-field appearance="outline"
+                      class="full-span">
+        <mat-label>CBU</mat-label>
+        <input matInput
+               formControlName="cbu"
+               maxlength="22" />
+        <mat-error *ngIf="form.get('cbu')?.hasError('pattern')">
+          El CBU debe tener exactamente 22 dígitos numéricos.
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline"
+                      class="full-width">
+        <mat-label>CUIT CBU</mat-label>
+        <input matInput
+               formControlName="cbuCuit"
+               maxlength="11" />
+        <mat-error *ngIf="form.get('cbuCuit')?.hasError('pattern')">
+          Debe tener exactamente 11 dígitos numéricos.
+        </mat-error>
+      </mat-form-field>
+
+      <div class="checkbox-row full-span">
+        <mat-checkbox formControlName="barrioPrivado">
+          Barrio privado
+        </mat-checkbox>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Condición IVA</mat-label>
+        <mat-select formControlName="condicionIvaId">
+          <mat-option *ngFor="let iva of condicionesIva"
+                      [value]="iva.id">{{ iva.descripcion }}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('condicionIvaId')?.hasError('required')">
+          Seleccioná una condición de IVA.
+        </mat-error>
+      </mat-form-field>
+
     </form>
   </div>
 
   <mat-divider></mat-divider>
 
   <div class="drawer-footer">
-    <button mat-button type="button" (click)="cerrar()" [disabled]="saving">
+    <button mat-button
+            type="button"
+            (click)="cerrar()"
+            [disabled]="saving">
       {{ isView ? 'Cerrar' : 'Cancelar' }}
     </button>
 
-    <button
-      *ngIf="!isView"
-      mat-raised-button
-      color="primary"
-      type="button"
-      (click)="guardar()"
-      [disabled]="saving || loading"
-    >
-      <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+    <button *ngIf="!isView"
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="guardar()"
+            [disabled]="saving || loading">
+      <mat-spinner *ngIf="saving"
+                   diameter="18"></mat-spinner>
       <span *ngIf="!saving">{{ isEdit ? 'Guardar cambios' : 'Crear consorcio' }}</span>
     </button>
   </div>

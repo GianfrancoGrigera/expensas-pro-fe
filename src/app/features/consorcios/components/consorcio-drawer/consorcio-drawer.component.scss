@@ -48,6 +48,10 @@
   width: 100%;
 }
 
+.full-span {
+  grid-column: 1 / -1;
+}
+
 .drawer-loading {
   display: flex;
   justify-content: center;
@@ -72,4 +76,8 @@
   color: #b71c1c;
   border: 1px solid #f5c2c7;
   font-size: 13px;
+}
+
+.checkbox-row {
+  margin-bottom: 8px;
 }

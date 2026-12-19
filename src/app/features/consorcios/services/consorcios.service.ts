@@ -1,45 +1,43 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { ConsorcioCreateRequest, ConsorcioFilter, ConsorcioListItem, ConsorciosPaginadosResponse, ConsorcioUpdateRequest } from '../models/consorcio.models';
+import { ConsorcioCreateRequest, ConsorcioListItem, ConsorcioUpdateRequest } from '../models/consorcio.models';
 import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ConsorciosService {
-  private readonly apiUrl = `${environment.apiUrl}/pedidos`;
+  private readonly apiUrl = `${environment.apiUrl}`;
 
   constructor(private http: HttpClient) {}
 
-  getConsorcios(pedidoId: number, filtro: ConsorcioFilter = {}): Observable<ConsorciosPaginadosResponse> {
-    let params = new HttpParams();
-    if (filtro.search?.trim()) params = params.set('search', filtro.search.trim());
-    if (filtro.page) params = params.set('page', filtro.page.toString());
-    if (filtro.pageSize) params = params.set('pageSize', filtro.pageSize.toString());
+  getConsorcios(pedidoId: number, search?: string): Observable<ConsorcioListItem[]> {
+    let params = new HttpParams().set('pedidoId', pedidoId.toString());
 
-    return this.http.get<ConsorciosPaginadosResponse>(
-      `${this.apiUrl}/${pedidoId}/consorcios`,
-      { params }
-    );
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<ConsorcioListItem[]>(`${this.apiUrl}/consorcios`, { params });
   }
 
-  getById(pedidoId: number, consorcioId: number): Observable<ConsorcioListItem> {
+  getById(consorcioId: number): Observable<ConsorcioListItem> {
     return this.http.get<ConsorcioListItem>(
-      `${this.apiUrl}/${pedidoId}/consorcios/${consorcioId}`
+      `${this.apiUrl}/consorcios/${consorcioId}`
     );
   }
 
-  create(pedidoId: number, payload: ConsorcioCreateRequest): Observable<ConsorcioListItem> {
+  create(payload: ConsorcioCreateRequest): Observable<ConsorcioListItem> {
     return this.http.post<ConsorcioListItem>(
-      `${this.apiUrl}/${pedidoId}/consorcios`,
+      `${this.apiUrl}/consorcios`,
       payload
     );
   }
 
-  update(pedidoId: number, consorcioId: number, payload: ConsorcioUpdateRequest): Observable<ConsorcioListItem> {
+  update(consorcioId: number, payload: ConsorcioUpdateRequest): Observable<ConsorcioListItem> {
     return this.http.put<ConsorcioListItem>(
-      `${this.apiUrl}/${pedidoId}/consorcios/${consorcioId}`,
+      `${this.apiUrl}/consorcios/${consorcioId}`,
       payload
     );
   }

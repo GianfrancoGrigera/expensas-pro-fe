@@ -14,40 +14,38 @@ export interface ConsorcioListItem {
   provinciaNombre?: string;
   condicionIvaId: number;
   condicionIvaDescripcion: string;
+  unidadesFuncionales?: number;
+  barrioPrivado: boolean;
+  provinciaId: number;
 }
 
 export interface ConsorcioCreateRequest {
   codigo: number;
   denominacion: string;
   domicilio: string;
+  unidadesFuncionales?: number;
   cuit?: string | null;
   cbu?: string | null;
   cbuCuit?: string | null;
-  pedidoId: number;
   ciudadId: number;
   condicionIvaId: number;
+  barrioPrivado: boolean;
+  pedidoId: number;
 }
-
 export interface ConsorcioUpdateRequest {
   codigo: number;
   denominacion: string;
   domicilio: string;
+  unidadesFuncionales?: number;
   cuit: string;
   cbu: string;
   cbuCuit: string;
   ciudadId: number;
   condicionIvaId: number;
+  barrioPrivado: boolean;
+  pedidoId: number;
 }
 
 export interface ConsorcioFilter {
   search?: string;
-  page?: number;
-  pageSize?: number;
-}
-
-export interface ConsorciosPaginadosResponse {
-  items: ConsorcioListItem[];
-  page: number;
-  pageSize: number;
-  total: number;
 }
