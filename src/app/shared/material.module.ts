@@ -34,6 +34,7 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { PaginatorEsIntl } from './utils/paginator-es.intl';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 
 const MATERIAL_MODULES = [
   // Layout y navegación
@@ -76,6 +77,9 @@ const MATERIAL_MODULES = [
   exports: [MATERIAL_MODULES],
   providers: [
     { provide: MatPaginatorIntl, useClass: PaginatorEsIntl }
+  ],
+  declarations: [
+    ConfirmDialogComponent
   ]
 })
 export class MaterialModule { }

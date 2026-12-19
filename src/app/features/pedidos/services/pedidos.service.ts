@@ -18,20 +18,11 @@ export class PedidosService {
     if (filtro.pedidoId) {
       params = params.set('pedidoId', filtro.pedidoId.toString());
     }
-    if (filtro.codigoContrato) {
-      params = params.set('codigoContrato', filtro.codigoContrato);
+    if (filtro.contrato) {
+      params = params.set('contrato', filtro.contrato);
     }
     if (filtro.estado) {
       params = params.set('estado', filtro.estado);
-    }
-    if (filtro.contratoId) {
-      params = params.set('contratoId', filtro.contratoId.toString());
-    }
-    if (filtro.page) {
-      params = params.set('page', filtro.page.toString());
-    }
-    if (filtro.pageSize) {
-      params = params.set('pageSize', filtro.pageSize.toString());
     }
 
     return this.http.get<PedidoListItem[]>(this.apiUrl, { params });
@@ -42,7 +33,7 @@ export class PedidosService {
   }
 
   cancelar(id: number): Observable<{ message: string }> {
-    return this.http.patch<{ message: string }>(`${this.apiUrl}/${id}/cancelar`, {});
+    return this.http.patch<{ message: string }>(`${this.apiUrl}/${id}/anular`, {});
   }
 
   getHistorial(id: number): Observable<PedidoHistorialItem[]> {
@@ -59,5 +50,15 @@ export class PedidosService {
       params,
       responseType: 'blob'
     });
+  }
+
+  activar(id: number): Observable<{ message: string }> {
+    return this.http.patch<{ message: string }>(`${this.apiUrl}/${id}/activar`, {});
+  }
+
+  getById(pedidoId: number): Observable<PedidoListItem> {
+    return this.http.get<PedidoListItem>(
+      `${this.apiUrl}/${pedidoId}`
+    );
   }
 }

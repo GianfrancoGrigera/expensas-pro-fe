@@ -17,11 +17,8 @@ export interface PedidoListItem {
 
 export interface PedidoFilter {
   pedidoId?: number;
-  codigoContrato?: string;
+  contrato?: string;
   estado?: number;
-  contratoId?: number | null;
-  page?: number;
-  pageSize?: number;
 }
 
 export interface PedidoHistorialItem {

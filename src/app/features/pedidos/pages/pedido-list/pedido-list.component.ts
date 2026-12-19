@@ -8,11 +8,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-pedido-list',
   templateUrl: './pedido-list.component.html',
-  styleUrls: ['./pedido-list.component.scss']
+  styleUrls: ['./pedido-list.component.scss'],
 })
 export class PedidoListComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = [
@@ -22,7 +25,7 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
     'estado',
     'fechaCreacion',
     'fechaAprobacion',
-    'acciones'
+    'acciones',
   ];
 
   total = 0;
@@ -47,11 +50,13 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog,
   ) {
     this.filterForm = this.fb.group({
-      search: [''],
-      estado: ['']
+      numeroPedido: [''],
+      contrato: [''],
+      estado: [''],
     });
   }
 
@@ -79,32 +84,34 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
     this.loading = true;
     this.errorMessage = null;
 
-    const { pedidoId, codigoContrato, estado } = this.filterForm.value;
+    const { numeroPedido, contrato, estado } = this.filterForm.value;
 
     this.pedidosService
       .getPedidos({
-        pedidoId,
-        codigoContrato,
+        pedidoId: numeroPedido,
+        contrato: contrato,
         estado,
-        contratoId: this.contratoIdFiltro,
-        page: this.page,
-        pageSize: this.pageSize
       })
       .subscribe({
-        next: res => {
+        next: (res) => {
           this.dataSource.data = res;
           this.loading = false;
         },
         error: () => {
           this.loading = false;
-          this.errorMessage = 'No se pudieron cargar los pedidos. Intentá nuevamente.';
-        }
+          this.errorMessage =
+            'No se pudieron cargar los pedidos. Intentá nuevamente.';
+        },
       });
   }
 
   limpiarFiltros(): void {
     this.contratoIdFiltro = null;
-    this.filterForm.reset({ search: '', estado: '' });
+    this.filterForm.reset({
+      numeroPedido: '',
+      contrato: '',
+      estado: ''
+    });
   }
 
   verDetalle(id: number): void {
@@ -114,32 +121,56 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
   duplicarPedido(pedido: PedidoListItem): void {
     this.pedidosService.duplicar(pedido.id).subscribe({
       next: () => {
-        this.snackBar.open(`Pedido ${pedido.id} duplicado correctamente.`, 'Cerrar', {
-          duration: 3000
-        });
+        this.snackBar.open(
+          `Pedido ${pedido.id} duplicado correctamente.`,
+          'Cerrar',
+          {
+            duration: 3000,
+          },
+        );
         this.cargarPedidos();
       },
       error: () => {
         this.snackBar.open('No se pudo duplicar el pedido.', 'Cerrar', {
-          duration: 3000
+          duration: 3000,
         });
-      }
+      },
     });
   }
 
   cancelarPedido(pedido: PedidoListItem): void {
-    this.pedidosService.cancelar(pedido.id).subscribe({
-      next: () => {
-        this.snackBar.open(`Pedido ${pedido.id} cancelado.`, 'Cerrar', {
-          duration: 3000
-        });
-        this.cargarPedidos();
+    if (!this.puedeCancelar(pedido)) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Anular pedido',
+        mensaje: `¿Estás seguro de que querés cancelar el pedido #${pedido.id}?`,
+        textoConfirmar: 'Aceptar',
+        textoCancelar: 'Cancelar',
       },
-      error: () => {
-        this.snackBar.open('No se pudo cancelar el pedido.', 'Cerrar', {
-          duration: 3000
-        });
-      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado) return;
+
+      this.loading = true;
+      this.pedidosService.cancelar(pedido.id).subscribe({
+        next: (res) => {
+          this.loading = false;
+          this.snackBar.open(
+            res?.message || `Pedido #${pedido.id} cancelado correctamente.`,
+            'Cerrar',
+            { duration: 3000 },
+          );
+          this.cargarPedidos();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.loading = false;
+          const msg = err.error?.message || 'No se pudo cancelar el pedido.';
+          this.snackBar.open(msg, 'Cerrar', { duration: 4000 });
+        },
+      });
     });
   }
 
@@ -155,16 +186,18 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
     return this.puedeGestionar && pedido.estado === 1;
   }
 
-  getEstadoColor(estado: EstadoPedido): string {
+  getEstadoClass(estado: EstadoPedido): string {
     switch (estado) {
       case 1:
-        return 'primary';
+        return 'estado-pendiente';
       case 2:
-        return 'accent';
+        return 'estado-activo';
+      case 3:
+        return 'estado-inactivo';
       case 4:
-        return 'warn';
+        return 'estado-cancelado';
       default:
-        return '';
+        return 'estado-default';
     }
   }
 
@@ -181,5 +214,46 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
       default:
         return estado;
     }
+  }
+
+  puedeActivar(pedido: PedidoListItem) {
+    return this.puedeGestionar && pedido.estado == 1;
+  }
+
+  activarPedido(event: MouseEvent, row: PedidoListItem): void {
+    event.stopPropagation();
+    if (row.estado !== 1) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Activar pedido',
+        mensaje: `¿Estás seguro de que querés activar el pedido #${row.id}? Una vez activo, ya no podrás agregar, editar ni eliminar sus consorcios.`,
+        textoConfirmar: 'Aceptar',
+        textoCancelar: 'Cancelar',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado) return;
+
+      this.loading = true;
+      this.pedidosService.activar(row.id).subscribe({
+        next: (res) => {
+          this.loading = false;
+          this.snackBar.open(
+            res?.message || 'Pedido activado correctamente.',
+            'Cerrar',
+            { duration: 3000 },
+          );
+          this.cargarPedidos(); // Refresca el listado para reflejar el nuevo estado
+        },
+        error: (err: HttpErrorResponse) => {
+          this.loading = false;
+          const msg = err.error?.message || 'No se pudo activar el pedido.';
+          this.snackBar.open(msg, 'Cerrar', { duration: 4000 });
+        },
+      });
+    });
   }
 }

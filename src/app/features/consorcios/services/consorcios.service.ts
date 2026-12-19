@@ -42,10 +42,8 @@ export class ConsorciosService {
     );
   }
 
-  delete(pedidoId: number, consorcioId: number): Observable<void> {
-    return this.http.delete<void>(
-      `${this.apiUrl}/${pedidoId}/consorcios/${consorcioId}`
-    );
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/consorcios/${id}`);
   }
 
   descargarAnexo(pedidoId: number): Observable<Blob> {

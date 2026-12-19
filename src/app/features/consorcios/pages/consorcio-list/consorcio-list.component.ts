@@ -8,6 +8,10 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { PedidosService } from 'src/app/features/pedidos/services/pedidos.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
+import { HttpErrorResponse } from '@angular/common/http';
+import { EstadoPedido, PedidoListItem } from 'src/app/features/pedidos/models/pedido.models';
 
 @Component({
   selector: 'app-consorcio-list',
@@ -16,7 +20,7 @@ import { PedidosService } from 'src/app/features/pedidos/services/pedidos.servic
 })
 export class ConsorcioListComponent implements OnInit, AfterViewInit {
   pedidoId!: number;
-  estadoPedido = ''; // Ej: 'Pendiente' | 'Activo' | 'Completado' | 'Cancelado'
+  estadoPedido: EstadoPedido = 1;
 
   displayedColumns: string[] = [
     'codigo',
@@ -38,6 +42,7 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   consorcioSeleccionadoId: number | null = null;
 
   historialDrawerAbierto = false;
+  pedido!: PedidoListItem;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -47,7 +52,8 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private consorciosService: ConsorciosService,
     private snackBar: MatSnackBar,
-    private pedidosService: PedidosService
+    private pedidosService: PedidosService,
+    private dialog: MatDialog
   ) {
     this.filterForm = this.fb.group({
       search: ['']
@@ -55,17 +61,28 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   }
 
   get esPedidoPendiente(): boolean {
-    return this.estadoPedido === 'Pendiente';
+    return this.estadoPedido === 1;
   }
 
   get esPedidoActivo(): boolean {
-    return this.estadoPedido === 'Activo';
+    return this.estadoPedido === 2;
   }
 
   ngOnInit(): void {
+    this.loading = true;
     this.pedidoId = Number(this.route.snapshot.paramMap.get('pedidoId'));
-    // Se puede recibir por queryParam o resolverse desde el endpoint de pedido
-    this.estadoPedido = this.route.snapshot.queryParamMap.get('estado') ?? 'Pendiente';
+
+    this.pedidosService.getById(this.pedidoId).subscribe({
+      next: (pedido) => {
+        this.pedido = pedido;
+        this.loading = false;
+        this.estadoPedido = pedido.estado;
+      },
+      error: () => {
+        this.loading = false;
+        this.errorMessage = 'No se pudo cargar la información del pedido.';
+      },
+    });
 
     if (!this.pedidoId || isNaN(this.pedidoId)) {
       this.errorMessage = 'Pedido inválido.';
@@ -131,7 +148,40 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   eliminarConsorcio(event: MouseEvent, row: ConsorcioListItem): void {
     event.stopPropagation();
     if (!this.esPedidoPendiente) return;
-    // En el paso de Eliminación conectamos el MatDialog de confirmación
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Eliminar consorcio',
+        mensaje: `¿Estás seguro de que querés eliminar el consorcio "${row.codigo} - ${row.denominacion}"? Esta acción no se puede deshacer.`,
+        textoConfirmar: 'Eliminar',
+        textoCancelar: 'Cancelar'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado) return;
+
+      this.loading = true;
+      this.consorciosService.delete(row.id).subscribe({
+        next: res => {
+          this.loading = false;
+          this.snackBar.open(
+            res?.message || 'Consorcio eliminado correctamente.',
+            'Cerrar',
+            { duration: 3000 }
+          );
+          this.cargarConsorcios();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.loading = false;
+          const msg =
+            err.error?.message ||
+            'No se pudo eliminar el consorcio.';
+          this.snackBar.open(msg, 'Cerrar', { duration: 4000 });
+        }
+      });
+    });
   }
 
   cargarDeuda(event: MouseEvent, row: ConsorcioListItem): void {
@@ -173,6 +223,21 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   onConsorcioGuardado(): void {
     this.cerrarDrawer();
     this.cargarConsorcios();
+  }
+
+  getEstadoNombre(estado: EstadoPedido): string {
+    switch (estado) {
+      case 1:
+        return 'Pendiente';
+      case 2:
+        return 'Activo';
+      case 3:
+        return 'Inactivo';
+      case 4:
+        return 'Cancelado';
+      default:
+        return estado;
+    }
   }
 
   private descargarArchivo(blob: Blob, nombre: string): void {
