@@ -45,8 +45,4 @@ export class ConsorciosService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/consorcios/${id}`);
   }
-
-  descargarAnexo(pedidoId: number): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/${pedidoId}/anexo`, { responseType: 'blob' });
-  }
 }

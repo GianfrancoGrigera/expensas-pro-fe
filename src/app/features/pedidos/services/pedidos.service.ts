@@ -66,4 +66,8 @@ export class PedidosService {
       `${this.apiUrl}/${pedidoId}`
     );
   }
+
+  descargarAnexo(pedidoId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/${pedidoId}/anexo`, { responseType: 'blob' });
+  }
 }

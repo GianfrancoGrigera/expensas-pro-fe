@@ -200,8 +200,9 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   }
 
   descargarAnexo(): void {
-    this.consorciosService.descargarAnexo(this.pedidoId).subscribe({
-      next: blob => this.descargarArchivo(blob, `Anexo_Pedido_${this.pedidoId}.pdf`),
+    this.pedidosService.descargarAnexo(this.pedidoId).subscribe({
+      next: blob => this.abrirPdfEnNuevaPestana(blob),
+      // next: blob => this.descargarArchivo(blob, `Anexo_Pedido_${this.pedidoId}.pdf`),
       error: () => this.snackBar.open('No se pudo descargar el anexo.', 'Cerrar', { duration: 3000 })
     });
   }
@@ -247,5 +248,13 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
     a.download = nombre;
     a.click();
     window.URL.revokeObjectURL(url);
+  }
+
+  private abrirPdfEnNuevaPestana(blob: Blob): void {
+    const url = window.URL.createObjectURL(blob);
+    window.open(url, '_blank');
+
+    // Retrasamos la liberación para darle tiempo a la nueva pestaña a leer el PDF
+    setTimeout(() => window.URL.revokeObjectURL(url), 10000);
   }
 }
