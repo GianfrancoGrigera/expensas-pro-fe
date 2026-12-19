@@ -118,23 +118,48 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
     this.router.navigate(['/pedidos', id, 'consorcios']);
   }
 
-  duplicarPedido(pedido: PedidoListItem): void {
-    this.pedidosService.duplicar(pedido.id).subscribe({
+  duplicarPedido(pedido: PedidoListItem, confirmarConDeuda = false): void {
+    this.loading = true;
+
+    this.pedidosService.duplicar(pedido.id, confirmarConDeuda).subscribe({
       next: () => {
+        this.loading = false;
         this.snackBar.open(
-          `Pedido ${pedido.id} duplicado correctamente.`,
+          `Pedido #${pedido.id} duplicado correctamente.`,
           'Cerrar',
-          {
-            duration: 3000,
-          },
+          { duration: 3000 }
         );
         this.cargarPedidos();
       },
-      error: () => {
-        this.snackBar.open('No se pudo duplicar el pedido.', 'Cerrar', {
-          duration: 3000,
-        });
-      },
+      error: (err: HttpErrorResponse) => {
+        this.loading = false;
+
+        // Caso 1: el backend pide confirmar por deuda vigente (409 Conflict)
+        if (err.status === 409 && err.error?.requiresConfirmation) {
+          const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+            width: '440px',
+            data: {
+              titulo: 'Advertencia: deuda vigente',
+              mensaje:
+                err.error.message ||
+                'El pedido seleccionado posee deuda vigente. ¿Deseás duplicar el pedido igualmente?',
+              textoConfirmar: 'Confirmar',
+              textoCancelar: 'Cancelar'
+            }
+          });
+
+          dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+            if (confirmado) {
+              this.duplicarPedido(pedido, true);
+            }
+          });
+          return;
+        }
+
+        // Caso 2: error de validación (400 BadRequest) u otro
+        const msg = err.error?.message || 'No se pudo duplicar el pedido.';
+        this.snackBar.open(msg, 'Cerrar', { duration: 4000 });
+      }
     });
   }
 
@@ -179,7 +204,7 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
   }
 
   puedeDuplicar(pedido: PedidoListItem): boolean {
-    return this.puedeGestionar && pedido.estado !== 4;
+    return this.puedeGestionar && pedido.estado !== 1;
   }
 
   puedeCancelar(pedido: PedidoListItem): boolean {

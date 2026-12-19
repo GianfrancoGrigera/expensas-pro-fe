@@ -28,8 +28,13 @@ export class PedidosService {
     return this.http.get<PedidoListItem[]>(this.apiUrl, { params });
   }
 
-  duplicar(id: number): Observable<PedidoListItem> {
-    return this.http.post<PedidoListItem>(`${this.apiUrl}/${id}/duplicar`, {});
+  duplicar(id: number, confirmarConDeuda = false): Observable<PedidoListItem> {
+    let params = new HttpParams();
+    if (confirmarConDeuda) {
+      params = params.set('confirmarConDeuda', 'true');
+    }
+
+    return this.http.post<PedidoListItem>(`${this.apiUrl}/${id}/duplicar`, {}, { params });
   }
 
   cancelar(id: number): Observable<{ message: string }> {
