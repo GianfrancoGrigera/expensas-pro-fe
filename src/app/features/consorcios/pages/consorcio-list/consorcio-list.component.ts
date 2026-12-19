@@ -254,7 +254,6 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
     const url = window.URL.createObjectURL(blob);
     window.open(url, '_blank');
 
-    // Retrasamos la liberación para darle tiempo a la nueva pestaña a leer el PDF
     setTimeout(() => window.URL.revokeObjectURL(url), 10000);
   }
 }
