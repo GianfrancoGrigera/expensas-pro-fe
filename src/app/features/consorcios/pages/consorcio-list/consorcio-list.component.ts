@@ -202,7 +202,6 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   descargarAnexo(): void {
     this.pedidosService.descargarAnexo(this.pedidoId).subscribe({
       next: blob => this.abrirPdfEnNuevaPestana(blob),
-      // next: blob => this.descargarArchivo(blob, `Anexo_Pedido_${this.pedidoId}.pdf`),
       error: () => this.snackBar.open('No se pudo descargar el anexo.', 'Cerrar', { duration: 3000 })
     });
   }

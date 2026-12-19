@@ -65,9 +65,16 @@
 
 .drawer-footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
+
+  .footer-actions-right {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
 }
 
 .alert-error {

@@ -27,6 +27,8 @@ import {
   SelectOption,
   SelectOptionWithDescription,
 } from 'src/app/core/models/options.models';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-contrato-edit-drawer',
@@ -66,11 +68,14 @@ export class ContratoEditDrawerComponent implements OnChanges {
   errorHistorial: string | null = null;
   historialCargado = false;
 
+  contratoActivo = true;
+
   constructor(
     private fb: FormBuilder,
     private contratosService: ContratosService,
     private snackBar: MatSnackBar,
     private dataService: DataService,
+    private dialog: MatDialog
   ) {
     this.datosGeneralesForm = this.fb.group({
       denominacion: ['', [Validators.required, Validators.maxLength(150)]],
@@ -211,6 +216,8 @@ export class ContratoEditDrawerComponent implements OnChanges {
         this.representantes = representantes;
         this.condicionesIva = condicionesIva;
         this.codigoSoloLectura = contrato.codigo;
+
+        this.contratoActivo = contrato.activo;
 
         const aplicarPatch = () => {
           const ciudadActual = this.ciudades.find(
@@ -380,6 +387,84 @@ export class ContratoEditDrawerComponent implements OnChanges {
     ciudadCtrl?.valueChanges.subscribe((ciudadId: number | null) => {
       const ciudad = this.ciudades.find((c) => Number(c.id) === Number(ciudadId));
       cpCtrl?.setValue(ciudad?.codigoPostal ?? '');
+    });
+  }
+
+  desactivarContrato(): void {
+    if (this.contratoId === null || !this.contratoActivo) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Desactivar contrato',
+        mensaje: `¿Estás seguro de que querés desactivar el contrato ${this.codigoSoloLectura}?`,
+        textoConfirmar: 'Aceptar',
+        textoCancelar: 'Cancelar'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado || this.contratoId === null) return;
+
+      this.saving = true;
+      this.errorMessage = null;
+
+      this.contratosService.desactivar(this.contratoId).subscribe({
+        next: res => {
+          this.saving = false;
+          this.contratoActivo = false;
+          this.snackBar.open(
+            res?.message || 'Contrato desactivado correctamente.',
+            'Cerrar',
+            { duration: 3000 }
+          );
+          this.saved.emit();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.saving = false;
+          this.errorMessage =
+            err.error?.message || 'No se pudo desactivar el contrato.';
+        }
+      });
+    });
+  }
+
+  activarContrato(): void {
+    if (this.contratoId === null || this.contratoActivo) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Activar contrato',
+        mensaje: `¿Estás seguro de que querés activar el contrato ${this.codigoSoloLectura}?`,
+        textoConfirmar: 'Aceptar',
+        textoCancelar: 'Cancelar'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado || this.contratoId === null) return;
+
+      this.saving = true;
+      this.errorMessage = null;
+
+      this.contratosService.activar(this.contratoId).subscribe({
+        next: res => {
+          this.saving = false;
+          this.contratoActivo = true;
+          this.snackBar.open(
+            res?.message || 'Contrato activado correctamente.',
+            'Cerrar',
+            { duration: 3000 }
+          );
+          this.saved.emit();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.saving = false;
+          this.errorMessage =
+            err.error?.message || 'No se pudo activar el contrato.';
+        }
+      });
     });
   }
 }

@@ -40,5 +40,13 @@ export class ContratosService {
 
   getHistorial(id: number): Observable<ContratoHistorialItem[]> {
     return this.http.get<ContratoHistorialItem[]>(`${this.apiUrl}/${id}/historial`);
-}
+  }
+
+  desactivar(id: number): Observable<{ message: string }> {
+    return this.http.patch<{ message: string }>(`${this.apiUrl}/${id}/desactivar`, {});
+  }
+
+  activar(id: number): Observable<{ message: string }> {
+    return this.http.patch<{ message: string }>(`${this.apiUrl}/${id}/activar`, {});
+  }
 }

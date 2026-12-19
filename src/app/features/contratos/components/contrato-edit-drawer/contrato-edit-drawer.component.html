@@ -293,6 +293,23 @@
   <mat-divider></mat-divider>
 
   <div class="drawer-footer">
+    <button mat-stroked-button
+            color="warn"
+            type="button"
+            *ngIf="contratoActivo"
+            [disabled]="loading || saving"
+            (click)="desactivarContrato()">
+      Desactivar contrato
+    </button>
+
+    <button mat-stroked-button
+            color="primary"
+            type="button"
+            *ngIf="!contratoActivo"
+            [disabled]="loading || saving"
+            (click)="activarContrato()">
+      Activar contrato
+    </button>
     <button mat-button
             type="button"
             (click)="cerrar()"

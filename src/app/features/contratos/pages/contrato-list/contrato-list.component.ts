@@ -99,10 +99,11 @@ export class ContratoListComponent implements AfterViewInit {
     this.router.navigate(['/contratos/nuevo']);
   }
 
-  abrirEdicion(id: number): void {
+  abrirEdicion(contrato: ContratoListItem): void {
     this.drawerInitialTab = 0;
     this.drawerReadOnly = false;
-    this.contratoEditandoId = id;
+    this.contratoEditandoId = contrato.id;
+    this.drawerReadOnly = contrato ? !contrato.activo : false;
   }
 
   cerrarEdicion(): void {
@@ -115,8 +116,9 @@ export class ContratoListComponent implements AfterViewInit {
     this.cargarContratos();
   }
 
-  verHistorial(id: number): void {
+  verHistorial(contrato: ContratoListItem): void {
     this.drawerInitialTab = 2;
-    this.contratoEditandoId = id;
+    this.drawerReadOnly = !contrato.activo;
+    this.contratoEditandoId = contrato.id;
   }
 }
