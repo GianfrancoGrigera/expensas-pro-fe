@@ -51,8 +51,4 @@ export class ConsorciosService {
   descargarAnexo(pedidoId: number): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/${pedidoId}/anexo`, { responseType: 'blob' });
   }
-
-  descargarListado(pedidoId: number): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/${pedidoId}/consorcios/exportar`, { responseType: 'blob' });
-  }
 }

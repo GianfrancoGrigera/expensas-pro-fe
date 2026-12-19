@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
+import { PedidosService } from 'src/app/features/pedidos/services/pedidos.service';
 
 @Component({
   selector: 'app-consorcio-list',
@@ -45,7 +46,8 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
     private router: Router,
     private fb: FormBuilder,
     private consorciosService: ConsorciosService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private pedidosService: PedidosService
   ) {
     this.filterForm = this.fb.group({
       search: ['']
@@ -155,7 +157,9 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   }
 
   descargarListado(): void {
-    this.consorciosService.descargarListado(this.pedidoId).subscribe({
+    const { search } = this.filterForm.value;
+
+    this.pedidosService.descargarListado(this.pedidoId, search).subscribe({
       next: blob => this.descargarArchivo(blob, `Consorcios_Pedido_${this.pedidoId}.xlsx`),
       error: () => this.snackBar.open('No se pudo descargar el listado.', 'Cerrar', { duration: 3000 })
     });

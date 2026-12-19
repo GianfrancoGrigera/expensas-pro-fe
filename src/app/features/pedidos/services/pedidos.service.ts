@@ -48,4 +48,16 @@ export class PedidosService {
   getHistorial(id: number): Observable<PedidoHistorialItem[]> {
     return this.http.get<PedidoHistorialItem[]>(`${this.apiUrl}/${id}/historial`);
   }
+
+  descargarListado(pedidoId: number, search?: string): Observable<Blob> {
+    let params = new HttpParams();
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get(`${this.apiUrl}/${pedidoId}/exportar`, {
+      params,
+      responseType: 'blob'
+    });
+  }
 }
