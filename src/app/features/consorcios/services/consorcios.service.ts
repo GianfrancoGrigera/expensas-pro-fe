@@ -45,4 +45,25 @@ export class ConsorciosService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/consorcios/${id}`);
   }
+
+  cargarExpensas(consorcioId: number, archivo: File, esConvenioCuotas: boolean) {
+    const formData = new FormData();
+    formData.append('archivo', archivo);
+    formData.append('esConvenioCuotas', String(esConvenioCuotas));
+
+    return this.http.post<{
+      exito: boolean;
+      cargaExpensaId: number;
+      cantidadProcesada: number;
+      mensaje: string;
+      errores: string[];
+    }>(`${this.apiUrl}/consorcios/${consorcioId}/cargar`, formData);
+  }
+
+  enviarBoletas(archivoPublicacionId: number) {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/consorcios/${archivoPublicacionId}/enviar-boletas`,
+      {}
+    );
+  }
 }

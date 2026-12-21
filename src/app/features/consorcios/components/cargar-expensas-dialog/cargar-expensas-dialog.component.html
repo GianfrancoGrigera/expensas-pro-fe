@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>Carga de Expensas - {{ data.consorcioNombre }}</h2>
+
+<mat-dialog-content>
+  <p>Adjuntá el archivo Excel (<code>CodigoContrato_aaaammddhhmm.xlsx / .xls</code>):</p>
+
+  <input
+    type="file"
+    accept=".xlsx,.xls"
+    (change)="onFileSelected($event)"
+    [disabled]="procesando"
+  />
+
+  <div class="checkbox-row">
+    <mat-checkbox [(ngModel)]="esConvenioCuotas" [disabled]="procesando">
+      ¿La carga pertenece a un convenio de cuotas?
+    </mat-checkbox>
+  </div>
+
+  <div *ngIf="procesando" class="loading-row">
+    <mat-spinner diameter="22"></mat-spinner>
+    <span>Validando y generando boletas PDF...</span>
+  </div>
+
+  <div *ngIf="errores.length > 0" class="errores-box">
+    <strong>Se encontraron errores:</strong>
+    <ul>
+      <li *ngFor="let e of errores">{{ e }}</li>
+    </ul>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="procesando">Cancelar</button>
+  <button
+    mat-raised-button
+    color="primary"
+    [disabled]="!archivoSeleccionado || procesando"
+    (click)="confirmar()"
+  >
+    Procesar archivo
+  </button>
+</mat-dialog-actions>

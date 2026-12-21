@@ -5,6 +5,7 @@ import { RoleGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RecuperarPasswordComponent } from './features/auth/recuperar-password/recuperar-password.component';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+import { DeudaProcesadaComponent } from './features/reportes/deuda-procesada/deuda-procesada.component';
 
 // Descomentá e importá cada componente/layout a medida que los vayas creando:
 // import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
@@ -39,16 +40,17 @@ const routes: Routes = [
         loadChildren: () =>
           import('./features/consorcios/consorcios.module').then(m => m.ConsorciosModule)
       },
-      // {
-      //   path: 'gestiones',
-      //   canActivate: [RoleGuard],
-      //   data: { roles: ['Admin', 'Representante', 'Administrativo'] },
-      //   // loadChildren: () => import('./features/gestiones/gestiones.module').then(m => m.GestionesModule)
-      // },
+      {
+        path: 'reportes',
+        canActivate: [RoleGuard],
+        data: { roles: ['Admin', 'Representante', 'Administrativo'] },
+        loadChildren: () =>
+          import('./features/reportes/reportes.module').then(m => m.ReportesModule)
+      },
       // {
       //   path: 'reportes',
       //   canActivate: [RoleGuard],
-      //   data: { roles: ['Admin', 'Administrativo'] }, // Exclusivo Admin y Administrativo
+      //   data: { roles: ['Admin', 'Administrativo'] }, // Exclusivo Admin y Administrativo,
       //   // loadChildren: () => import('./features/reportes/reportes.module').then(m => m.ReportesModule)
       // },
       {

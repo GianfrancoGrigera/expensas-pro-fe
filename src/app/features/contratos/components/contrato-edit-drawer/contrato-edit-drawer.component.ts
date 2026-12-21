@@ -48,7 +48,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
   loading = false;
   saving = false;
   errorMessage: string | null = null;
-  codigoSoloLectura = '';
+  codigoSoloLectura = 0;
 
   provincias: SelectOption[] = [];
   ciudades: CiudadOption[] = [];

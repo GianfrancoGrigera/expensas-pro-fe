@@ -46,7 +46,7 @@ export class MainLayoutComponent implements OnInit {
     {
       label: 'Reportes',
       icon: 'bar_chart',
-      route: '/reportes',
+      route: '/reportes/deuda-procesada',
       roles: ['Admin', 'Administrativo']
     },
     {

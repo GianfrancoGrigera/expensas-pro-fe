@@ -1,0 +1,73 @@
+.reporte-container {
+  padding: 20px;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0 20px;
+}
+
+.filtros-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 18px;
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  color: #475569;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+  }
+}
+
+.fila-vencida {
+  background-color: #fef2f2;
+
+  td {
+    color: #b91c1c;
+  }
+}
+
+.texto-vencido {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.estado-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-vigente {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+}
+
+.badge-vencida {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px;
+  color: #64748b;
+  font-size: 14px;
+}

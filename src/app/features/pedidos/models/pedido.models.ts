@@ -7,7 +7,7 @@ export type EstadoPedido =
 export interface PedidoListItem {
   id: number;
   contratoId: number;
-  contratoCodigo: string;
+  contratoCodigo: number;
   contratoDenominacion: string;
   fechaCreacion: string;
   fechaAprobacion?: string | null;

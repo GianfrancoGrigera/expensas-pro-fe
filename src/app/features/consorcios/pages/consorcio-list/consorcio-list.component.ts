@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EstadoPedido, PedidoListItem } from 'src/app/features/pedidos/models/pedido.models';
+import { CargarExpensasDialogComponent } from '../../components/cargar-expensas-dialog/cargar-expensas-dialog.component';
 
 @Component({
   selector: 'app-consorcio-list',
@@ -184,10 +185,38 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
     });
   }
 
-  cargarDeuda(event: MouseEvent, row: ConsorcioListItem): void {
+  cargarDeuda(event: MouseEvent, consorcio: ConsorcioListItem): void {
     event.stopPropagation();
-    if (!this.esPedidoActivo) return;
-    this.snackBar.open(`Cargar deuda para consorcio ${row.codigo}`, 'Cerrar', { duration: 2500 });
+    
+    const ref = this.dialog.open(CargarExpensasDialogComponent, {
+      width: '520px',
+      disableClose: true,
+      data: { consorcioId: consorcio.id, consorcioNombre: consorcio.denominacion }
+    });
+
+    ref.afterClosed().subscribe(res => {
+      if (!res?.exito) return;
+
+      this.snackBar.open(res.mensaje, 'Cerrar', { duration: 4000 });
+
+      const confirmRef = this.dialog.open(ConfirmDialogComponent, {
+        width: '420px',
+        data: {
+          titulo: 'Enviar boletas',
+          mensaje: 'El archivo se procesó correctamente. ¿Deseás enviar las boletas por correo a los propietarios?',
+          textoConfirmar: 'Enviar boletas',
+          textoCancelar: 'Ahora no'
+        }
+      });
+
+      confirmRef.afterClosed().subscribe((confirmado: boolean) => {
+        if (!confirmado) return;
+        this.consorciosService.enviarBoletas(res.cargaExpensaId).subscribe({
+          next: env => this.snackBar.open(env.message, 'Cerrar', { duration: 4000 }),
+          error: () => this.snackBar.open('Ocurrió un error al enviar las boletas.', 'Cerrar', { duration: 4000 })
+        });
+      });
+    });
   }
 
   verHistorial(): void {

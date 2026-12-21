@@ -1,6 +1,6 @@
 export interface ContratoListItem {
   id: number;
-  codigo: string;
+  codigo: number;
   denominacion: string;
   domicilio: string;
   telefono: string;
@@ -31,7 +31,7 @@ export interface ContratoFilter {
 }
 
 export interface ContratoCreateRequest {
-  codigo: string;
+  codigo: number;
   denominacion: string;
   domicilio: string;
   codigoPostal: string;
