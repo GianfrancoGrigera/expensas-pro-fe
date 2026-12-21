@@ -13,6 +13,7 @@ import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog
 import { HttpErrorResponse } from '@angular/common/http';
 import { EstadoPedido, PedidoListItem } from 'src/app/features/pedidos/models/pedido.models';
 import { CargarExpensasDialogComponent } from '../../components/cargar-expensas-dialog/cargar-expensas-dialog.component';
+import { AuthService } from 'src/app/core/services/auth.service';
 
 @Component({
   selector: 'app-consorcio-list',
@@ -44,6 +45,8 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
 
   historialDrawerAbierto = false;
   pedido!: PedidoListItem;
+  puedeCargarDeuda = false;
+  puedeGestionar = false;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -54,7 +57,8 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
     private consorciosService: ConsorciosService,
     private snackBar: MatSnackBar,
     private pedidosService: PedidosService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private authService: AuthService
   ) {
     this.filterForm = this.fb.group({
       search: ['']
@@ -70,6 +74,8 @@ export class ConsorcioListComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.puedeCargarDeuda = this.authService.hasRole(['Admin', 'Administrativo']);
+    this.puedeGestionar = this.authService.hasRole(['Admin', 'Representante']);
     this.loading = true;
     this.pedidoId = Number(this.route.snapshot.paramMap.get('pedidoId'));
 

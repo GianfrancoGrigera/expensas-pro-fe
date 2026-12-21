@@ -11,7 +11,7 @@ const routes: Routes = [
     path: 'nuevo',
     component: ContratoCreateComponent,
     canActivate: [RoleGuard],
-    data: { roles: ['Admin', 'Administrativo'] }
+    data: { roles: ['Admin', 'Representante'] }
   }
 ];
 

@@ -29,6 +29,7 @@ import {
 } from 'src/app/core/models/options.models';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
+import { AuthService } from 'src/app/core/services/auth.service';
 
 @Component({
   selector: 'app-contrato-edit-drawer',
@@ -67,6 +68,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
   loadingHistorial = false;
   errorHistorial: string | null = null;
   historialCargado = false;
+  puedeModificarEstado = false;
 
   contratoActivo = true;
 
@@ -75,7 +77,8 @@ export class ContratoEditDrawerComponent implements OnChanges {
     private contratosService: ContratosService,
     private snackBar: MatSnackBar,
     private dataService: DataService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private authService: AuthService
   ) {
     this.datosGeneralesForm = this.fb.group({
       denominacion: ['', [Validators.required, Validators.maxLength(150)]],
@@ -109,6 +112,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
 
     this.configurarValidacionesCondicionales();
     this.configurarCascadaUbicacion();
+    this.puedeModificarEstado = this.authService.hasRole(['Admin', 'Representante']);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

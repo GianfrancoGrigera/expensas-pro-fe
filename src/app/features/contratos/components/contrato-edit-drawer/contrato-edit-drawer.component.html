@@ -297,7 +297,7 @@
             color="warn"
             type="button"
             *ngIf="contratoActivo"
-            [disabled]="loading || saving"
+            [disabled]="loading || saving || !puedeModificarEstado"
             (click)="desactivarContrato()">
       Desactivar contrato
     </button>
@@ -306,7 +306,7 @@
             color="primary"
             type="button"
             *ngIf="!contratoActivo"
-            [disabled]="loading || saving"
+            [disabled]="loading || saving || !puedeModificarEstado"
             (click)="activarContrato()">
       Activar contrato
     </button>

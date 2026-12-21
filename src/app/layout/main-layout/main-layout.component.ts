@@ -31,18 +31,6 @@ export class MainLayoutComponent implements OnInit {
       route: '/pedidos',
       roles: ['Admin', 'Representante', 'Administrativo']
     },
-    // {
-    //   label: 'Consorcios',
-    //   icon: 'apartment',
-    //   route: '/consorcios',
-    //   roles: ['Admin', 'Representante', 'Administrativo']
-    // },
-    {
-      label: 'Gestiones',
-      icon: 'support_agent',
-      route: '/gestiones',
-      roles: ['Admin', 'Representante', 'Administrativo']
-    },
     {
       label: 'Reportes',
       icon: 'bar_chart',

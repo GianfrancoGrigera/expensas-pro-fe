@@ -145,7 +145,7 @@
 
             <button mat-menu-item
                     color="primary"
-                    *ngIf="puedeActivar(row)"
+                    [disabled]="!puedeActivar(row)"
                     matTooltip="Activar pedido"
                     (click)="activarPedido($event, row)">
               <mat-icon>check_circle</mat-icon>
@@ -153,25 +153,21 @@
             </button>
 
             <button mat-menu-item
-                    (click)="verHistorial(row.id)">
-              <mat-icon>history</mat-icon>
-              <span>Ver historial</span>
-            </button>
-
-            <button mat-menu-item
-                    *ngIf="puedeDuplicar(row)"
+                    [disabled]="!puedeDuplicar(row)"
                     (click)="duplicarPedido(row)">
               <mat-icon>content_copy</mat-icon>
               <span>Duplicar pedido</span>
             </button>
 
             <button mat-menu-item
-                    *ngIf="puedeCancelar(row)"
+                    [disabled]="!puedeCancelar(row)"
                     (click)="cancelarPedido(row)">
-              <mat-icon color="warn">cancel</mat-icon>
+              <mat-icon [color]="puedeCancelar(row) ? 'warn' : undefined">cancel</mat-icon>
               <span>Cancelar pedido</span>
             </button>
+
           </mat-menu>
+
         </td>
       </ng-container>
 

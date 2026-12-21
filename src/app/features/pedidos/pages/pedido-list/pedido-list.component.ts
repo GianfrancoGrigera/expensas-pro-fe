@@ -61,7 +61,7 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.puedeGestionar = this.authService.hasRole(['Admin', 'Administrativo']);
+    this.puedeGestionar = this.authService.hasRole(['Admin', 'Representante']);
 
     const contratoParam = this.route.snapshot.queryParamMap.get('contratoId');
     this.contratoIdFiltro = contratoParam ? Number(contratoParam) : null;
@@ -197,10 +197,6 @@ export class PedidoListComponent implements OnInit, AfterViewInit {
         },
       });
     });
-  }
-
-  verHistorial(id: number): void {
-    this.router.navigate(['/pedidos', id, 'historial']);
   }
 
   puedeDuplicar(pedido: PedidoListItem): boolean {

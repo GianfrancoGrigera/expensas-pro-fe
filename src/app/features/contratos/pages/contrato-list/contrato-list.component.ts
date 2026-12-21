@@ -48,7 +48,7 @@ export class ContratoListComponent implements AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.puedeCrear = this.authService.hasRole(['Admin', 'Administrativo']);
+    this.puedeCrear = this.authService.hasRole(['Admin', 'Representante']);
     this.cargarContratos();
 
     this.filterForm.valueChanges
@@ -118,7 +118,7 @@ export class ContratoListComponent implements AfterViewInit {
 
   verHistorial(contrato: ContratoListItem): void {
     this.drawerInitialTab = 2;
-    this.drawerReadOnly = !contrato.activo;
+    this.drawerReadOnly = !contrato.activo || !this.puedeCrear;
     this.contratoEditandoId = contrato.id;
   }
 }

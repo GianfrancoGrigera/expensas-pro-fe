@@ -107,6 +107,7 @@
                     <button mat-icon-button
                             color="primary"
                             matTooltip="Editar Contrato"
+                            [disabled]="!puedeCrear"
                             (click)="abrirEdicion(row)">
                         <mat-icon>edit</mat-icon>
                     </button>
