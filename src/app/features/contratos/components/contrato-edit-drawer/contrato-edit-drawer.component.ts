@@ -78,7 +78,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
     private snackBar: MatSnackBar,
     private dataService: DataService,
     private dialog: MatDialog,
-    private authService: AuthService
+    private authService: AuthService,
   ) {
     this.datosGeneralesForm = this.fb.group({
       denominacion: ['', [Validators.required, Validators.maxLength(150)]],
@@ -112,7 +112,10 @@ export class ContratoEditDrawerComponent implements OnChanges {
 
     this.configurarValidacionesCondicionales();
     this.configurarCascadaUbicacion();
-    this.puedeModificarEstado = this.authService.hasRole(['Admin', 'Representante']);
+    this.puedeModificarEstado = this.authService.hasRole([
+      'Admin',
+      'Representante',
+    ]);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -389,7 +392,9 @@ export class ContratoEditDrawerComponent implements OnChanges {
       });
 
     ciudadCtrl?.valueChanges.subscribe((ciudadId: number | null) => {
-      const ciudad = this.ciudades.find((c) => Number(c.id) === Number(ciudadId));
+      const ciudad = this.ciudades.find(
+        (c) => Number(c.id) === Number(ciudadId),
+      );
       cpCtrl?.setValue(ciudad?.codigoPostal ?? '');
     });
   }
@@ -403,8 +408,8 @@ export class ContratoEditDrawerComponent implements OnChanges {
         titulo: 'Desactivar contrato',
         mensaje: `¿Estás seguro de que querés desactivar el contrato ${this.codigoSoloLectura}?`,
         textoConfirmar: 'Aceptar',
-        textoCancelar: 'Cancelar'
-      }
+        textoCancelar: 'Cancelar',
+      },
     });
 
     dialogRef.afterClosed().subscribe((confirmado: boolean) => {
@@ -414,13 +419,13 @@ export class ContratoEditDrawerComponent implements OnChanges {
       this.errorMessage = null;
 
       this.contratosService.desactivar(this.contratoId).subscribe({
-        next: res => {
+        next: (res) => {
           this.saving = false;
           this.contratoActivo = false;
           this.snackBar.open(
             res?.message || 'Contrato desactivado correctamente.',
             'Cerrar',
-            { duration: 3000 }
+            { duration: 3000 },
           );
           this.saved.emit();
         },
@@ -428,7 +433,7 @@ export class ContratoEditDrawerComponent implements OnChanges {
           this.saving = false;
           this.errorMessage =
             err.error?.message || 'No se pudo desactivar el contrato.';
-        }
+        },
       });
     });
   }
@@ -442,8 +447,8 @@ export class ContratoEditDrawerComponent implements OnChanges {
         titulo: 'Activar contrato',
         mensaje: `¿Estás seguro de que querés activar el contrato ${this.codigoSoloLectura}?`,
         textoConfirmar: 'Aceptar',
-        textoCancelar: 'Cancelar'
-      }
+        textoCancelar: 'Cancelar',
+      },
     });
 
     dialogRef.afterClosed().subscribe((confirmado: boolean) => {
@@ -453,13 +458,13 @@ export class ContratoEditDrawerComponent implements OnChanges {
       this.errorMessage = null;
 
       this.contratosService.activar(this.contratoId).subscribe({
-        next: res => {
+        next: (res) => {
           this.saving = false;
           this.contratoActivo = true;
           this.snackBar.open(
             res?.message || 'Contrato activado correctamente.',
             'Cerrar',
-            { duration: 3000 }
+            { duration: 3000 },
           );
           this.saved.emit();
         },
@@ -467,8 +472,17 @@ export class ContratoEditDrawerComponent implements OnChanges {
           this.saving = false;
           this.errorMessage =
             err.error?.message || 'No se pudo activar el contrato.';
-        }
+        },
       });
     });
+  }
+
+  soloNumeros(event: Event, controlName: string): void {
+    const input = event.target as HTMLInputElement;
+    const valorLimpio = input.value.replace(/\D/g, '');
+    if (input.value !== valorLimpio) {
+      input.value = valorLimpio;
+      this.datosGeneralesForm.get(controlName)?.setValue(valorLimpio);
+    }
   }
 }

@@ -35,10 +35,16 @@
         <mat-label>Código</mat-label>
         <input matInput
                formControlName="codigo"
-               type="number"
-               placeholder="Ej: CNS-001" />
+               type="text"
+               inputmode="numeric"
+               maxlength="4"
+               placeholder="Ej: 1001"
+               (input)="soloNumeros($event, 'codigo')" />
         <mat-error *ngIf="form.get('codigo')?.hasError('required')">
           El código es obligatorio.
+        </mat-error>
+        <mat-error *ngIf="form.get('codigo')?.hasError('pattern') || form.get('codigo')?.hasError('min')">
+          El código debe ser un número entero mayor o igual a 0.
         </mat-error>
         <mat-error *ngIf="form.get('codigo')?.hasError('duplicado')">
           Ya existe un consorcio con este código.

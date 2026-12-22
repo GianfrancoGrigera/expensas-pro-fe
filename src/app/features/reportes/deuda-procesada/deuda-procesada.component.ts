@@ -81,4 +81,17 @@ export class DeudaProcesadaComponent implements OnInit {
     });
     this.buscar();
   }
+
+  soloNumerosPositivos(event: Event, controlName: string): void {
+  const input = event.target as HTMLInputElement;
+  const valorLimpio = input.value
+    .replace(/\D/g, '')
+    .replace(/^0+/, '')
+    .slice(0, 4);
+
+  if (input.value !== valorLimpio) {
+    input.value = valorLimpio;
+    this.filtroForm.get(controlName)?.setValue(valorLimpio);
+  }
+}
 }

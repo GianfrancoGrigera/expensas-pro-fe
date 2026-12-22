@@ -90,7 +90,17 @@
                           class="full-width">
             <mat-label>Teléfono</mat-label>
             <input matInput
-                   formControlName="telefono" />
+                   type="tel"
+                   inputmode="numeric"
+                   formControlName="telefono"
+                   maxlength="20"
+                   (input)="soloNumeros($event, 'telefono')" />
+            <mat-error *ngIf="datosGeneralesForm.get('telefono')?.hasError('required')">
+              El teléfono es obligatorio.
+            </mat-error>
+            <mat-error *ngIf="datosGeneralesForm.get('telefono')?.hasError('pattern')">
+              El teléfono solo debe contener números.
+            </mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline"
