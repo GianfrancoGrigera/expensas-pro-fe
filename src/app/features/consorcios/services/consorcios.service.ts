@@ -46,10 +46,10 @@ export class ConsorciosService {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/consorcios/${id}`);
   }
 
-  cargarExpensas(consorcioId: number, archivo: File, esConvenioCuotas: boolean) {
+  cargarExpensas(consorcioId: number, archivo: File) {
     const formData = new FormData();
     formData.append('archivo', archivo);
-    formData.append('esConvenioCuotas', String(esConvenioCuotas));
+    formData.append('esConvenioCuotas', String(true));
 
     return this.http.post<{
       exito: boolean;

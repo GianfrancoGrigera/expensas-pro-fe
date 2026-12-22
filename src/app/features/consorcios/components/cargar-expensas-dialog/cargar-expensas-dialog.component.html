@@ -10,12 +10,6 @@
     [disabled]="procesando"
   />
 
-  <div class="checkbox-row">
-    <mat-checkbox [(ngModel)]="esConvenioCuotas" [disabled]="procesando">
-      ¿La carga pertenece a un convenio de cuotas?
-    </mat-checkbox>
-  </div>
-
   <div *ngIf="procesando" class="loading-row">
     <mat-spinner diameter="22"></mat-spinner>
     <span>Validando y generando boletas PDF...</span>

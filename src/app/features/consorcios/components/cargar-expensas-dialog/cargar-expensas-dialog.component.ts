@@ -10,7 +10,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 })
 export class CargarExpensasDialogComponent {
   archivoSeleccionado: File | null = null;
-  esConvenioCuotas = false;
   procesando = false;
   errores: string[] = [];
 
@@ -33,7 +32,7 @@ export class CargarExpensasDialogComponent {
     this.errores = [];
 
     this.consorciosService
-      .cargarExpensas(this.data.consorcioId, this.archivoSeleccionado, this.esConvenioCuotas)
+      .cargarExpensas(this.data.consorcioId, this.archivoSeleccionado)
       .subscribe({
         next: res => {
           this.procesando = false;
