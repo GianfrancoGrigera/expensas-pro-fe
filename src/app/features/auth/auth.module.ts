@@ -6,20 +6,16 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
 // Angular Material
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MaterialModule } from 'src/app/shared/material.module';
+import { CambiarPasswordDialogComponent } from './cambiar-password-dialog/cambiar-password-dialog.component';
 
 
 
 @NgModule({
   declarations: [
     LoginComponent,
-    RecuperarPasswordComponent
+    RecuperarPasswordComponent,
+    CambiarPasswordDialogComponent
   ],
   imports: [
     CommonModule,

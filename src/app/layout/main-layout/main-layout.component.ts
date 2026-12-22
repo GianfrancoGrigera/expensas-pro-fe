@@ -2,6 +2,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { UserRole } from 'src/app/core/models/auth.models';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { AuthService } from 'src/app/core/services/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { CambiarPasswordDialogComponent } from 'src/app/features/auth/cambiar-password-dialog/cambiar-password-dialog.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 interface MenuItem {
   label: string;
@@ -49,17 +52,10 @@ export class MainLayoutComponent implements OnInit {
   userName = '';
   userRole: UserRole | null = null;
 
-  // Estado de notificaciones (scroll infinito)
-  // notificaciones: NotificacionResponse[] = [];
-  // totalNoLeidas = 0;
-  // page = 1;
-  // readonly pageSize = 10;
-  // tieneMas = false;
-  // loadingNotif = false;
-
   constructor(
     private authService: AuthService,
-    // private notificacionService: NotificacionService
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
@@ -70,71 +66,27 @@ export class MainLayoutComponent implements OnInit {
     this.menuItems = this.allMenuItems.filter(item =>
       this.authService.hasRole(item.roles)
     );
-
-    // Carga inicial de las 10 recientes y del contador de no leídas
-    // this.cargarNotificaciones(true);
   }
-
-  onAbrirNotificaciones(): void {
-    // Refresca la primera página al abrir la campana
-    // this.cargarNotificaciones(true);
-  }
-
-  // cargarNotificaciones(reset = false): void {
-  //   if (this.loadingNotif) return;
-
-  //   if (reset) {
-  //     this.page = 1;
-  //     this.tieneMas = false;
-  //   }
-
-  //   this.loadingNotif = true;
-
-  //   this.notificacionService.getMisNotificaciones(this.page, this.pageSize).subscribe({
-  //     next: res => {
-  //       this.notificaciones = reset
-  //         ? res.items
-  //         : [...this.notificaciones, ...res.items];
-  //       this.totalNoLeidas = res.totalNoLeidas;
-  //       this.tieneMas = res.tieneMas;
-  //       this.loadingNotif = false;
-  //     },
-  //     error: () => {
-  //       this.loadingNotif = false;
-  //     }
-  //   });
-  // }
-
-  // onNotificacionesScroll(event: Event): void {
-  //   const target = event.target as HTMLElement;
-  //   const cercaDelFinal = target.scrollTop + target.clientHeight >= target.scrollHeight - 24;
-
-  //   if (cercaDelFinal && this.tieneMas && !this.loadingNotif) {
-  //     this.page++;
-  //     this.cargarNotificaciones(false);
-  //   }
-  // }
-
-  // marcarComoLeida(notif: NotificacionResponse, event: Event): void {
-  //   event.stopPropagation(); // Evita que se cierre el menú al leer una notificación
-
-  //   if (notif.leida) return;
-
-  //   this.notificacionService.marcarComoLeida(notif.id).subscribe({
-  //     next: () => {
-  //       notif.leida = true;
-  //       if (this.totalNoLeidas > 0) {
-  //         this.totalNoLeidas--;
-  //       }
-  //     }
-  //   });
-  // }
-
-  // cerrarNotificaciones(): void {
-  //   this.notifMenuTrigger?.closeMenu();
-  // }
 
   logout(): void {
     this.authService.logout(true);
+  }
+
+  abrirModalCambiarPassword(): void {
+    const ref = this.dialog.open(CambiarPasswordDialogComponent, {
+      width: '420px',
+      disableClose: false,
+    });
+
+    ref.afterClosed().subscribe((ok) => {
+      if (ok) {
+        this.snackBar.open('Contraseña actualizada correctamente.', 'Cerrar', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom',
+          panelClass: ['snackbar-success']
+        });
+      }
+    });
   }
 }

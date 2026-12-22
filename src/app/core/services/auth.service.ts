@@ -99,4 +99,8 @@ export class AuthService {
       return null;
     }
   }
+
+  cambiarPassword(payload: { passwordActual: string; passwordNueva: string; confirmarPassword: string }) {
+    return this.http.post<{ mensaje: string }>(`${this.apiUrl}/cambiar-password`, payload);
+  }
 }

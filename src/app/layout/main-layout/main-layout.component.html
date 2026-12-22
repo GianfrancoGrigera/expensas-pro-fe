@@ -1,6 +1,9 @@
 <mat-sidenav-container class="layout-container">
   <!-- Sidenav lateral -->
-  <mat-sidenav #sidenav mode="side" opened class="sidenav">
+  <mat-sidenav #sidenav
+               mode="side"
+               opened
+               class="sidenav">
     <div class="brand">
       <mat-icon color="primary">business</mat-icon>
       <span class="brand-title">ExpensasPro</span>
@@ -9,12 +12,10 @@
     <mat-divider></mat-divider>
 
     <mat-nav-list>
-      <a
-        mat-list-item
-        *ngFor="let item of menuItems"
-        [routerLink]="item.route"
-        routerLinkActive="active-link"
-      >
+      <a mat-list-item
+         *ngFor="let item of menuItems"
+         [routerLink]="item.route"
+         routerLinkActive="active-link">
         <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
         <span matListItemTitle>{{ item.label }}</span>
       </a>
@@ -24,13 +25,12 @@
   <!-- Contenido principal -->
   <mat-sidenav-content class="main-content">
     <!-- Toolbar superior -->
-    <mat-toolbar color="primary" class="toolbar">
-      <button
-        mat-icon-button
-        type="button"
-        (click)="sidenav.toggle()"
-        aria-label="Alternar menú"
-      >
+    <mat-toolbar color="primary"
+                 class="toolbar">
+      <button mat-icon-button
+              type="button"
+              (click)="sidenav.toggle()"
+              aria-label="Alternar menú">
         <mat-icon>menu</mat-icon>
       </button>
 
@@ -58,16 +58,31 @@
       <!-- Info de usuario y logout -->
       <div class="user-info">
         <span class="user-name">{{ userName }}</span>
-        <span class="user-role" *ngIf="userRole">{{ userRole }}</span>
+        <span class="user-role"
+              *ngIf="userRole">{{ userRole }}</span>
       </div>
 
-      <button
-        mat-icon-button
-        type="button"
-        (click)="logout()"
-        title="Cerrar sesión"
-        aria-label="Cerrar sesión"
-      >
+      <button mat-button
+              [matMenuTriggerFor]="perfilMenu"
+              class="brand-menu-btn">
+        <mat-icon>account_circle</mat-icon>
+        <mat-icon class="chevron-icon">expand_more</mat-icon>
+      </button>
+
+      <mat-menu #perfilMenu="matMenu"
+                xPosition="before">
+        <button mat-menu-item
+                (click)="abrirModalCambiarPassword()">
+          <mat-icon>lock_reset</mat-icon>
+          <span>Cambiar contraseña</span>
+        </button>
+      </mat-menu>
+
+      <button mat-icon-button
+              type="button"
+              (click)="logout()"
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión">
         <mat-icon>logout</mat-icon>
       </button>
     </mat-toolbar>
